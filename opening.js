@@ -234,12 +234,12 @@ async function start() {
     tmp.set(GX, GY, 0).project(camera); lens.uniforms.uC.value.set(tmp.x * .5 + .5, tmp.y * .5 + .5);
     lens.uniforms.uRays.value = .35 + seg(t, 3, 4.2) * .9 - seg(t, 4.6, 5.4) * .5 + fly * 1.5; lens.uniforms.uZoom.value = fly; lens.uniforms.uT.value = t;
     lens.uniforms.uFlash.value = seg(t, 6.4, 6.9) * .9 * (1 - seg(t, 6.9, 7.2));
-    renderer.toneMappingExposure = seg(t, 0, .9) * (1 + fly * .4);
+    renderer.toneMappingExposure = lerp(.35, 1, seg(t, 0, .9)) * (1 + fly * .4);
     titles.forEach(el => { const a = +el.dataset.at, b = +el.dataset.to; const o = Math.min(seg(t, a, a + .6), 1 - seg(t, b - .6, b)); el.style.opacity = o; el.style.transform = `translateY(${(1 - seg(t, a, a + 1)) * 14}px)`; el.style.letterSpacing = el.classList.contains('op-pre') ? `${.5 + seg(t, a, b) * .25}em` : ''; });
     if (t > 6.6 && !root.classList.contains('opening-out')) { root.classList.add('opening-out'); window.__hold = false; window.dispatchEvent(new Event('opening-out')); }
     composer.render(); }
   // wait for the landing film to finish building so the opening never stutters
-  const go = () => { root.classList.add('loaded'); last = performance.now(); requestAnimationFrame(frame); };
+  const go = () => { root.classList.add('loaded'); try { renderer.compile(scene, camera); } catch (e) {} t = 0; draw(); wrap.classList.add('live'); last = performance.now(); requestAnimationFrame(frame); };
   if (document.getElementById('cinema') && !root.classList.contains('cinema-ready')) { let started = false; const g2 = () => { if (!started) { started = true; go(); } }; addEventListener('cinema-ready', g2, { once: true }); setTimeout(g2, 4000); }
   else go();
 }

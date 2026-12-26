@@ -386,5 +386,6 @@ function loop(now) { const dt = Math.min(.05, (now - lastT) / 1000); lastT = now
   lastT0 = now;
   requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
+try { renderer.compile(scene, camera); frame(0, 1 / 60); composer.render(); } catch (e) {}   // warm up: compile every shader now, not mid-transition
 document.documentElement.classList.add('cinema-ready');
 window.dispatchEvent(new Event('cinema-ready'));
