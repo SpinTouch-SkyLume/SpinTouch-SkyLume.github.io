@@ -22,7 +22,7 @@ async function start() {
   const canvas = wrap.querySelector('canvas');
   const low = (navigator.hardwareConcurrency || 4) <= 4 && /Mobi|Android/i.test(navigator.userAgent);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, low ? 1 : 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, low ? .75 : 1));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 400);
@@ -175,15 +175,16 @@ async function start() {
       float lum(vec3 c){ return dot(c, vec3(.2126,.7152,.0722)); } float h12(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
       void main(){ vec2 uv = vUv; vec2 dir = uv - uC; vec3 col = vec3(0.);
         // radial motion blur for the fly-through
-        for (int i = 0; i < 12; i++) { float s = 1. - uZoom * float(i) / 11. * .35; col += texture2D(tDiffuse, uC + dir * s).rgb; } col /= 12.;
+        if (uZoom > .001) { for (int i = 0; i < 12; i++) { float s = 1. - uZoom * float(i) / 11. * .35; col += texture2D(tDiffuse, uC + dir * s).rgb; } col /= 12.; } else col = texture2D(tDiffuse, uv).rgb;
         // chromatic aberration
         float ca = dot(dir, dir) * (.01 + uZoom * .05); col.r = mix(col.r, texture2D(tDiffuse, uv + dir * ca).r, .8); col.b = mix(col.b, texture2D(tDiffuse, uv - dir * ca).b, .8);
         // god rays from the globe
-        vec2 d = dir / 56. * .95; vec2 c = uv - d * h12(uv * 731. + fract(uT)); float ill = 1.; vec3 gr = vec3(0.);
-        for (int i = 0; i < 56; i++) { c -= d; vec3 s = texture2D(tDiffuse, c).rgb; gr += min(s * max(lum(s) - 1., 0.), vec3(2.)) * ill; ill *= .96; }
-        col += gr * .06 * uRays;
+        vec2 d = dir / 32. * .95; vec2 c = uv - d * h12(uv * 731. + fract(uT)); float ill = 1.; vec3 gr = vec3(0.);
+        for (int i = 0; i < 32; i++) { c -= d; vec3 s = texture2D(tDiffuse, c).rgb; gr += min(s * max(lum(s) - 1., 0.), vec3(2.)) * ill; ill *= .93; }
+        col += gr * .1 * uRays;
         // anamorphic streak
-        vec3 st = vec3(0.); for (int i = -16; i <= 16; i++) { vec3 s = texture2D(tDiffuse, uv + vec2(float(i) * .012 / uAspect * 1.5, 0.)).rgb; st += min(s * max(lum(s) - 3., 0.), vec3(3.)) * exp(-abs(float(i)) * .22); }
+        vec3 st = vec3(0.); for (int i = -8; i <= 8; i++) { vec3 s = texture2D(tDiffuse, uv + vec2(float(i) * .024 / uAspect * 1.5, 0.)).rgb; st += min(s * max(lum(s) - 3., 0.), vec3(3.)) * exp(-abs(float(i)) * .44); }
+        st *= 2.;
         col += st * vec3(1., .55, .25) * .02;
         // colour grade: lift / gamma / gain, teal shadows and amber highlights, a touch of contrast
         float L = lum(col); col = mix(col, col * vec3(.82, 1.02, 1.12), (1. - smoothstep(0., .35, L)) * .5); col = mix(col, col * vec3(1.1, 1., .86), smoothstep(.4, 1.2, L) * .4);
