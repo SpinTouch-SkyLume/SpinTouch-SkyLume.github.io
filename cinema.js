@@ -11,6 +11,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const canvas = document.getElementById('cinema');
@@ -23,7 +24,7 @@ const lowGPU = (() => { if (params.has('low')) return true; if (params.has('high
   const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return true;
   const dbg = gl.getExtension('WEBGL_debug_renderer_info'); const r = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
   return /swiftshader|llvmpipe|software|intel\(r\) (hd|uhd) graphics [2-6]/i.test(r) || (navigator.hardwareConcurrency || 4) <= 2; })();
-const Q = lowGPU ? { dpr: .7, cloudSteps: 22, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5), cloudSteps: 44, shadow: 2048, bloom: 1, refl: 512 };
+const Q = lowGPU ? { dpr: .7, cloudSteps: 22, cloudScale: .4, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5), cloudSteps: 40, cloudScale: .6, shadow: 2048, bloom: 1, refl: 512 };
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Q.dpr);
@@ -152,7 +153,7 @@ const cloudMat = new THREE.ShaderMaterial({
       float T = 1.; vec3 col = vec3(0.); float cosA = dot(rd, uSun);
       float ph = mix(.08, 1.6 / pow(1. + .64 - 1.6 * cosA, 1.5) * .35, .6) + .25;
       for (float i = 0.; i < 64.; i++) { if (i >= uSteps || T < .02) break; vec3 p = ro + rd * t; float d = dens(p);
-        if (d > 0.) { float ld = 0.; for (int j = 1; j <= 4; j++) ld += dens(p + uSun * float(j) * 90.); float lt = exp(-ld * 90. * 1.6);
+        if (d > 0.) { float ld = 0.; for (int j = 1; j <= 3; j++) ld += dens(p + uSun * float(j) * 120.); float lt = exp(-ld * 90. * 1.6);
           float powder = 1. - exp(-d * 180.); float h = (p.y - Y0) / (Y1 - Y0);
           vec3 lc = uSunCol * 5.2 * lt * ph * mix(.6, 1., powder) + uSky * (.55 + .5 * h);
           float a = 1. - exp(-d * stepL); col += T * a * lc; T *= 1. - a; }
@@ -160,7 +161,8 @@ const cloudMat = new THREE.ShaderMaterial({
       float far = clamp((tn - 3000.) / 13000., 0., 1.); col = mix(col, uSky * 1.4, far * .7);
       gl_FragColor = vec4(col, (1. - T) * (1. - far * .35)); }` });
 const clouds = new THREE.Mesh(new THREE.BoxGeometry(60000, CLOUD.y1 - CLOUD.y0, 60000), cloudMat);
-clouds.position.y = (CLOUD.y0 + CLOUD.y1) / 2; clouds.frustumCulled = false; clouds.renderOrder = 2; scene.add(clouds);
+clouds.position.y = (CLOUD.y0 + CLOUD.y1) / 2; clouds.frustumCulled = false; clouds.renderOrder = 2;
+const cloudScene = new THREE.Scene(); cloudScene.add(clouds); // drawn at reduced resolution by CloudPass below
 { const ob = wet.onBeforeRender; wet.onBeforeRender = function (r, s, c) { const v = clouds.visible; clouds.visible = false; ob.call(this, r, s, c); clouds.visible = v; }; }
 
 /* ---------- the airliner (procedural modelling, PBR) ---------- */
@@ -256,6 +258,28 @@ const smoke = new THREE.Points(pg, smokeMat); smoke.frustumCulled = false; smoke
 /* ---------- post: bloom + one cinematic lens pass ---------- */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
+
+/* ---------- clouds are ray-marched at reduced resolution, occluded by terrain and aircraft, then composited ---------- */
+class CloudPass extends Pass {
+  constructor() { super(); this.scale = Q.cloudScale; this.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: true });
+    this.depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false });
+    this.quad = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null }, tCloud: { value: null } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
+      fragmentShader: `uniform sampler2D tDiffuse, tCloud; varying vec2 vUv; void main(){ vec4 c = texture2D(tCloud, vUv); vec4 b = texture2D(tDiffuse, vUv); gl_FragColor = vec4(b.rgb * (1. - c.a) + c.rgb, b.a); }`, depthTest: false, depthWrite: false })); }
+  setSize(w, h) { this.w = w; this.h = h; this.rt.setSize(Math.max(1, Math.round(w * this.scale)), Math.max(1, Math.round(h * this.scale))); }
+  render(r, writeBuffer, readBuffer) {
+    const ac = r.autoClear, cc = r.getClearAlpha(), col = new THREE.Color(); r.getClearColor(col);
+    r.setRenderTarget(this.rt); r.setClearColor(0x000000, 0); r.clear();
+    if (clouds.visible) {
+      const keep = scene.children.map(o => o.visible); scene.children.forEach(o => o.visible = (o === terrain || o === plane)); beams.forEach(b => b.visible = false);
+      scene.overrideMaterial = this.depthOnly; const fog = scene.fog; scene.fog = null; r.autoClear = false; const su2 = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.render(scene, camera); r.shadowMap.autoUpdate = su2;
+      scene.overrideMaterial = null; scene.fog = fog; scene.children.forEach((o, i) => o.visible = keep[i]); beams.forEach(b => b.visible = true);
+      r.render(cloudScene, camera); r.autoClear = ac; }
+    r.setClearColor(col, cc);
+    this.quad.material.uniforms.tDiffuse.value = readBuffer.texture; this.quad.material.uniforms.tCloud.value = this.rt.texture;
+    r.setRenderTarget(this.renderToScreen ? null : writeBuffer); this.quad.render(r); }
+}
+const cloudPass = new CloudPass(); composer.addPass(cloudPass);
 const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), .4 * Q.bloom, .5, 5.0); composer.addPass(bloom);
 const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uSun: { value: new THREE.Vector2(.5, .5) }, uSunVis: { value: 0 }, uVel: { value: new THREE.Vector2() }, uTime: { value: 0 }, uAspect: { value: 1 }, uFade: { value: 0 } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
@@ -329,7 +353,7 @@ function frame(p, dt) {
   // exposure + fog follow altitude (thin, bright air above the clouds; denser haze near the ground)
   renderer.toneMappingExposure = lerp(.55, .8, seg(p, .2, .45)) * lerp(1, .82, seg(p, .86, 1));
   scene.fog.density = lerp(.000035, .00011, seg(p, .25, .45));
-  wet.visible = camera.position.y < 400;
+  wet.visible = !noWet && camera.position.y < 400;
   hud(p, S, wSpeed);
 }
 const $ = id => document.getElementById(id), hA = $('hudAlt'), hS = $('hudSpd'), hR = $('hudRpm'), hSt = $('hudState'), tl = $('tlFill');
@@ -348,12 +372,15 @@ addEventListener('resize', resize); resize();
 let target = 0, cur = 0, visible = true;
 function progress() { const r = journey.getBoundingClientRect(); return clamp(-r.top / (journey.offsetHeight - innerHeight)); }
 new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { rootMargin: '200px' }).observe(journey);
-window.__cinema = { THREE, scene, clouds, bloom, lens, renderer, camera, setP: p => { target = cur = p; }, render: (p, dt = 1 / 30) => { frame(p, dt); composer.render(); } };
-const fpsLog = []; let tier = 0;
+window.__cinema = { THREE, scene, clouds, cloudPass, bloom, lens, renderer, camera, setP: p => { target = cur = p; }, render: (p, dt = 1 / 30) => { frame(p, dt); composer.render(); } };
+const fpsLog = []; let tier = 0, lastT0 = performance.now(), noWet = false;
 function loop(now) { const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
   if (visible && !window.__manual) { target = progress(); cur += (target - cur) * Math.min(1, dt * 6); frame(cur, dt); composer.render();
-    fpsLog.push(dt); if (fpsLog.length > 90) { const avg = fpsLog.reduce((a, b) => a + b) / fpsLog.length; fpsLog.length = 0;
-      if (avg > 1 / 32 && tier < 2) { tier++; renderer.setPixelRatio(Math.max(.5, renderer.getPixelRatio() * .8)); cloudMat.uniforms.uSteps.value = Math.max(16, cloudMat.uniforms.uSteps.value - 10); resize(); } } }
+    const raw = (now - lastT0) / 1000; if (raw < .25 && !document.hidden) fpsLog.push(raw);
+    if (fpsLog.length > 45) { fpsLog.sort((a, b) => a - b); const med = fpsLog[fpsLog.length >> 1]; fpsLog.length = 0;
+      if (med > 1 / 40 && tier < 3) { tier++; renderer.setPixelRatio(Math.max(.6, renderer.getPixelRatio() * .82)); cloudPass.scale = Math.max(.3, cloudPass.scale * .8);
+        cloudMat.uniforms.uSteps.value = Math.max(16, cloudMat.uniforms.uSteps.value - 8); if (tier >= 2) { wet.visible = false; noWet = true; } resize(); } } }
+  lastT0 = now;
   requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 document.documentElement.classList.add('cinema-ready');
