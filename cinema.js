@@ -298,6 +298,9 @@ const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uSun: { val
       // anamorphic streak: horizontal smear of the brightest highlights
       vec3 st = vec3(0.); for (int i = -14; i <= 14; i++) { vec3 s = texture2D(tDiffuse, uv + vec2(float(i) * .011 / uAspect * 1.6, 0.)).rgb; st += min(s * max(lum(s) - 14., 0.), vec3(6.)) * exp(-abs(float(i)) * .2); }
       col += st * vec3(.35, .62, 1.) * .03;
+      // colour grade: teal in the shadows, amber in the highlights, gentle filmic contrast
+      float L = lum(col); col = mix(col, col * vec3(.84, 1.0, 1.1), (1. - smoothstep(0., .3, L)) * .45); col = mix(col, col * vec3(1.08, 1., .88), smoothstep(.45, 1.6, L) * .35);
+      col = mix(vec3(lum(col)), col, 1.06);
       // vignette, film grain, fade
       col *= mix(1., smoothstep(1.05, .25, length(cc * vec2(uAspect * .8, 1.))), .55);
       col += (h12(uv * 1000. + uTime) - .5) * .028; col *= 1. - uFade;
@@ -375,7 +378,7 @@ new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { rootMargin: 
 window.__cinema = { THREE, scene, clouds, cloudPass, bloom, lens, renderer, camera, setP: p => { target = cur = p; }, render: (p, dt = 1 / 30) => { frame(p, dt); composer.render(); } };
 const fpsLog = []; let tier = 0, lastT0 = performance.now(), noWet = false;
 function loop(now) { const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
-  if (visible && !window.__manual) { target = progress(); cur += (target - cur) * Math.min(1, dt * 6); frame(cur, dt); composer.render();
+  if (visible && !window.__manual && !window.__hold) { target = progress(); cur += (target - cur) * Math.min(1, dt * 6); frame(cur, dt); composer.render();
     const raw = (now - lastT0) / 1000; if (raw < .25 && !document.hidden) fpsLog.push(raw);
     if (fpsLog.length > 45) { fpsLog.sort((a, b) => a - b); const med = fpsLog[fpsLog.length >> 1]; fpsLog.length = 0;
       if (med > 1 / 40 && tier < 3) { tier++; renderer.setPixelRatio(Math.max(.6, renderer.getPixelRatio() * .82)); cloudPass.scale = Math.max(.3, cloudPass.scale * .8);

@@ -8,13 +8,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&family=Inter:wght@400;500;600&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&family=JetBrains+Mono:wght@400;600&family=Racing+Sans+One&family=Oswald:wght@600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="motion.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
 </head>
 <body class="inner">
 
   <header class="nav">
-    <a href="index.html" class="logo"><span class="logo-dot"></span>SpinTouch</a>
+    <a href="index.html" class="logo" aria-label="SpinTouch home"><img src="logo.svg" alt="SpinTouch"></a>
     <nav>
       <a href="index.html">Home</a>
       <a href="how-it-works.html" class="active">How it works</a>
@@ -24,7 +31,7 @@
     </nav>
   </header>
 
-  <section class="page-head">
+  <section class="page-head" data-sky="golden">
     <p class="eyebrow">How it works</p>
     <h1>A motor kit that fits inside the wheel.</h1>
     <p class="lead">SpinTouch fits on the outboard side of each main wheel, away from the hot brake, so the brake stays exactly as it is.</p>
@@ -94,6 +101,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script type="module" src="ambient.js"></script>
   <script src="motion.js"></script>
   <script src="main.js"></script>
 </body>
