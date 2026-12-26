@@ -7,8 +7,9 @@
   <meta name="description" content="Meet Team SkyLume, the students behind SpinTouch.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&family=Inter:wght@400;500;600&family=Racing+Sans+One&family=Oswald:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&family=Inter:wght@400;500;600&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&family=JetBrains+Mono:wght@400;600&family=Racing+Sans+One&family=Oswald:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="motion.css">
 </head>
 <body class="inner">
 
@@ -26,10 +27,10 @@
   <section class="page-head">
     <p class="eyebrow">The team</p>
     <h1>Team <span class="ab">SkyLume</span></h1>
-    <p class="lead">Three Sixth Form students at Shrewsbury School, from Georgia, Pakistan and Hong Kong, who wanted to know why planes leave smoke behind when they land.</p>
+    <p class="lead">Two Sixth Form students at Shrewsbury School, one from Georgia and one from Pakistan, who wanted to know why planes leave smoke behind when they land.</p>
   </section>
   <section class="team">
-    <div class="cards">
+    <div class="cards cards-2">
       <!-- To add a photo later: put e.g. ekko.jpg in the repo, then replace the letter inside the avatar with <img src="ekko.jpg" alt="Elene Jgarkava"> -->
       <article class="card">
         <div class="avatar" style="--c1:#FD5901;--c2:#FAAB36">E</div>
@@ -43,12 +44,6 @@
         <p class="role">Research lead · Financial analyst</p>
         <p>Digs through the research papers to find the numbers we stand on, then works out what SpinTouch costs to build and what it could save an airline.</p>
       </article>
-      <article class="card">
-        <div class="avatar" style="--c1:#F78104;--c2:#008083">E</div>
-        <h3>Ethan Lau</h3>
-        <p class="role">Pitch lead · Presentation design</p>
-        <p>Takes everything we have built and found and turns it into a story people remember, from the slides to how we present on the day.</p>
-      </article>
     </div>
   </section>
 
@@ -58,6 +53,10 @@
     <p>&copy; 2027 Team SkyLume</p>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="motion.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

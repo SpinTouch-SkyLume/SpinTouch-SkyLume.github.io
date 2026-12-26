@@ -18,7 +18,7 @@ const countObs = new IntersectionObserver(entries => {
 }, { threshold: .6 });
 counters.forEach(c => countObs.observe(c));
 
-document.querySelectorAll(".stat, .card, .section-title, .section-sub, .form").forEach(e => e.classList.add("reveal"));
+if (!window.gsap) document.querySelectorAll(".stat, .card, .section-title, .section-sub, .form").forEach(e => e.classList.add("reveal"));
 const revealObs = new IntersectionObserver(entries => {
   entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); revealObs.unobserve(e.target); } });
 }, { threshold: .15 });
