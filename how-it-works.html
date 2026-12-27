@@ -24,9 +24,8 @@
     <a href="index.html" class="logo" aria-label="SpinTouch home"><img src="logo.svg" alt="SpinTouch"></a>
     <nav>
       <a href="index.html">Home</a>
-      <a href="how-it-works.html" class="active">How it works</a><a href="simulator.html">Simulator</a>
+      <a href="how-it-works.html" class="active">How it works</a><a href="simulator.html">Simulator &amp; tests</a>
       <a href="research.html">Research</a>
-      <a href="tests.html">Tests</a>
       <a href="team.html">Team</a>
       <a href="contact.html" class="nav-cta">Get in touch</a>
     </nav>
@@ -43,13 +42,13 @@
     <div>
       <h2 class="big small">Seven parts, one job.</h2>
       <ol class="part-list">
-        <li><span class="pn">01</span><div><h3>Carrier plate</h3><p>A fixed aluminium plate bolted to the axle end, on an insulating spacer that keeps brake heat away from the motor. It never turns. We tested it in FreeCAD under a hard landing.</p></div></li>
-        <li><span class="pn">02</span><div><h3>Stator and copper coils</h3><p>The still half of the motor. Switching current through the coils makes a magnetic field that turns.</p></div></li>
-        <li><span class="pn">03</span><div><h3>Rotor and magnets</h3><p>A ring of permanent magnets pulled round by that field. A wide ring gives more torque, so no gearbox is needed.</p></div></li>
-        <li><span class="pn">04</span><div><h3>One-way clutch</h3><p>Lets the motor speed the wheel up but never slow it down. At touchdown it simply lets go.</p></div></li>
-        <li><span class="pn">05</span><div><h3>Tone ring and speed sensor</h3><p>A toothed ring on the wheel and a sensor that counts the teeth, so the controller knows the real wheel speed.</p></div></li>
-        <li><span class="pn">06</span><div><h3>Sealed cover</h3><p>Keeps out water, ice, de-icing fluid and grit, and makes the kit easy to spot during inspections.</p></div></li>
-        <li><span class="pn">07</span><div><h3>Controller</h3><p>A sealed box on the landing gear leg that runs our software and powers the motor.</p></div></li>
+        <li><span class="pn">01</span><div><h3>Carrier plate</h3><p>This is the part that holds everything else. It's an aluminium plate that bolts onto the end of the axle and never turns, so the motor has something solid to push against. It sits on an insulating spacer, because our FreeCAD tests showed that without one the brake heat would soak through to the motor.</p></div></li>
+        <li><span class="pn">02</span><div><h3>Stator and copper coils</h3><p>The stator is the half of the motor that stays still. When the controller switches current through its copper coils, they act as electromagnets and create a magnetic field that rotates around the wheel.</p></div></li>
+        <li><span class="pn">03</span><div><h3>Rotor and magnets</h3><p>The rotor is a ring of permanent magnets fixed to the wheel. The rotating field drags it round, and because the ring is so wide it gives plenty of torque without needing a gearbox.</p></div></li>
+        <li><span class="pn">04</span><div><h3>One-way clutch</h3><p>The clutch only lets the motor push the wheel faster and can never hold it back. At touchdown, as soon as the runway starts turning the wheel faster than the motor, it simply lets go.</p></div></li>
+        <li><span class="pn">05</span><div><h3>Tone ring and speed sensor</h3><p>A toothed ring on the wheel passes a small sensor. By counting the teeth going past, the controller always knows how fast the wheel is really spinning.</p></div></li>
+        <li><span class="pn">06</span><div><h3>Sealed cover</h3><p>The cover keeps out water, ice, de-icing fluid and grit. It also makes the kit easy for engineers to spot and check during their routine inspections.</p></div></li>
+        <li><span class="pn">07</span><div><h3>Controller</h3><p>This is a sealed box mounted on the landing gear leg. It runs our software, reads the sensors and powers the motor.</p></div></li>
       </ol>
     </div>
   </section>
@@ -59,27 +58,27 @@
     <div class="step-list">
       <article class="step reveal">
         <video src="step1-gear.mp4" autoplay muted loop playsinline preload="metadata" aria-label="3D render: Gear down"></video>
-        <div class="step-text"><span class="step-n">Step 1</span><h3>Gear down</h3><p>The pilots lower the landing gear as normal, and SpinTouch wakes up. There is nothing extra for them to do.</p></div>
+        <div class="step-text"><span class="step-n">Step 1</span><h3>Gear down</h3><p>The pilots lower the landing gear just as they always do, and that's what wakes SpinTouch up. There's no extra switch and nothing new for them to learn.</p></div>
       </article>
       <article class="step reveal">
         <video src="step2-check.mp4" autoplay muted loop playsinline preload="metadata" aria-label="3D render: Self-check"></video>
-        <div class="step-text"><span class="step-n">Step 2</span><h3>Self-check</h3><p>The controller checks its sensors, power and motor. If anything is wrong, it simply stays off.</p></div>
+        <div class="step-text"><span class="step-n">Step 2</span><h3>Self-check</h3><p>Before doing anything, the controller checks its sensors, its power supply and the motor. If anything looks wrong, it stays switched off and the landing goes ahead exactly as it would today.</p></div>
       </article>
       <article class="step reveal">
         <video src="step3-spinup.mp4" autoplay muted loop playsinline preload="metadata" aria-label="3D render: Spin-up"></video>
-        <div class="step-text"><span class="step-n">Step 3</span><h3>Spin-up</h3><p>It reads the aircraft's groundspeed and spins each main wheel up to between half and four fifths of it.</p></div>
+        <div class="step-text"><span class="step-n">Step 3</span><h3>Spin-up</h3><p>The controller reads the aircraft's groundspeed and spins each main wheel up to somewhere between half and four fifths of that speed. On an A320 this takes about a minute, which fits easily into the final approach.</p></div>
       </article>
       <article class="step reveal">
         <video src="step4-touchdown.mp4" autoplay muted loop playsinline preload="metadata" aria-label="3D render: Touchdown"></video>
-        <div class="step-text"><span class="step-n">Step 4</span><h3>Touchdown</h3><p>The wheel is already turning, so the runway only has a small speed gap to close. Just a wisp of smoke.</p></div>
+        <div class="step-text"><span class="step-n">Step 4</span><h3>Touchdown</h3><p>Because the wheel is already turning, the runway only has a small difference in speed to make up. Instead of the usual puff of burning rubber, there's barely a wisp of smoke.</p></div>
       </article>
       <article class="step reveal">
         <video src="step5-clutch.mp4" autoplay muted loop playsinline preload="metadata" aria-label="3D render: The clutch lets go"></video>
-        <div class="step-text"><span class="step-n">Step 5</span><h3>The clutch lets go</h3><p>As soon as the runway turns the wheel faster than the motor, the one-way clutch freewheels.</p></div>
+        <div class="step-text"><span class="step-n">Step 5</span><h3>The clutch lets go</h3><p>Within a fraction of a second the runway is turning the wheel faster than the motor can, and at that moment the one-way clutch starts to freewheel.</p></div>
       </article>
       <article class="step reveal">
         <video src="step6-rollout.mp4" autoplay muted loop playsinline preload="metadata" aria-label="3D render: Motor off"></video>
-        <div class="step-text"><span class="step-n">Step 6</span><h3>Motor off</h3><p>The motor switches off, and the wheels and brakes work exactly as they do today.</p></div>
+        <div class="step-text"><span class="step-n">Step 6</span><h3>Motor off</h3><p>The motor switches off, and the wheels and brakes carry on working exactly as they do today for the rest of the landing.</p></div>
       </article>
     </div>
   </section>
@@ -87,9 +86,9 @@
   <section class="safe">
     <h2 class="big">Safe by design.</h2>
     <div class="safe-grid">
-      <div class="safe-card reveal"><h3>Help, never hinder</h3><p>The one-way clutch means the motor can push the wheel forwards but can never hold it back.</p></div>
-      <div class="safe-card reveal"><h3>Fails to off</h3><p>If the motor or controller fails, the clutch simply freewheels and the aircraft lands exactly as it does today.</p></div>
-      <div class="safe-card reveal"><h3>Brake untouched</h3><p>The kit sits on the other side of the wheel from the brake, so one of the most safety-critical parts of the aircraft stays the same.</p></div>
+      <div class="safe-card reveal"><h3>Help, never hinder</h3><p>Because of the one-way clutch, the motor can only ever push the wheel forwards. There's no way for it to hold the wheel back or act like a brake.</p></div>
+      <div class="safe-card reveal"><h3>Fails to off</h3><p>If the motor or the controller fails, the clutch just freewheels and the aircraft lands the same way it does now. A failure takes away the benefit, but it doesn't add a new problem.</p></div>
+      <div class="safe-card reveal"><h3>Brake untouched</h3><p>The kit sits on the opposite side of the wheel from the brake, so we don't change one of the most safety-critical parts of the aircraft at all.</p></div>
     </div>
   </section>
 

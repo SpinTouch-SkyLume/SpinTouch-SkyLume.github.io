@@ -25,9 +25,8 @@
     <a href="index.html" class="logo" aria-label="SpinTouch home"><img src="logo.svg" alt="SpinTouch"></a>
     <nav>
       <a href="index.html">Home</a>
-      <a href="how-it-works.html">How it works</a><a href="simulator.html">Simulator</a>
+      <a href="how-it-works.html">How it works</a><a href="simulator.html">Simulator &amp; tests</a>
       <a href="research.html" class="active">Research</a>
-      <a href="tests.html">Tests</a>
       <a href="team.html">Team</a>
       <a href="contact.html" class="nav-cta">Get in touch</a>
     </nav>
@@ -42,17 +41,17 @@
   <section class="sources">
     <h2 class="big small">The research behind SpinTouch</h2>
     <div class="src-grid">
-      <a class="src reveal" href="https://sro.sussex.ac.uk/id/eprint/64936/" target="_blank" rel="noopener"><span class="src-who">Alroqi, Wang and Yong (2017)</span><span class="src-title">Aircraft tire temperature at touchdown with wheel prerotation. <em>Journal of Aircraft</em> 54(3), 926 to 938.</span><span class="src-why">The core study. Pre-spinning a Boeing 747 main wheel to half speed cut peak tread temperature from about 307°C to 193°C.</span><span class="src-go">Read the source &rarr;</span></a>
-      <a class="src reveal" href="https://link.springer.com/article/10.1007/s13272-023-00652-3" target="_blank" rel="noopener"><span class="src-who">CEAS Aeronautical Journal (2023)</span><span class="src-title">Temperature elevation of aircraft tyre surface at touchdown with pre-rotations.</span><span class="src-why">Recent research on tyre surface temperature with pre-rotation. It notes the Cessna 550 is the only aircraft in service with a pre-rotation system.</span><span class="src-go">Read the source &rarr;</span></a>
-      <a class="src reveal" href="https://jalopnik.com/why-airplane-tires-last-less-than-500-landings-1851282309" target="_blank" rel="noopener"><span class="src-who">Jalopnik, Air Canada figures</span><span class="src-title">Why airplane tires last less than 500 landings.</span><span class="src-why">Main gear tyres last only 300 to 450 landings, and airlines often lease them per landing.</span><span class="src-go">Read the source &rarr;</span></a>
-      <a class="src reveal" href="https://trid.trb.org/view/310483" target="_blank" rel="noopener"><span class="src-who">Transportation Research Board</span><span class="src-title">Runway rubber removal.</span><span class="src-why">Rubber left in the touchdown zone reduces grip and has to be removed, closing runways while it is done.</span><span class="src-go">Read the source &rarr;</span></a>
+      <a class="src reveal" href="https://sro.sussex.ac.uk/id/eprint/64936/" target="_blank" rel="noopener"><span class="src-who">Alroqi, Wang and Yong (2017)</span><span class="src-title">Aircraft tire temperature at touchdown with wheel prerotation. <em>Journal of Aircraft</em> 54(3), 926 to 938.</span><span class="src-why">This is the study our whole idea rests on. The Sussex team simulated a Boeing 747 main wheel and found that spinning it up to half speed before touchdown brought the peak tread temperature down from about 307°C to 193°C.</span><span class="src-go">Read the source &rarr;</span></a>
+      <a class="src reveal" href="https://commons.erau.edu/ijaaa/vol2/iss1/2/" target="_blank" rel="noopener"><span class="src-who">Alroqi and Wang (2015)</span><span class="src-title">Comparison of aircraft tire wear with initial wheel rotational speed. <em>International Journal of Aviation, Aeronautics, and Aerospace</em> 2(1).</span><span class="src-why">An earlier paper from the same Sussex group, this time about wear rather than heat. They found that tyre wear grows with the square of the speed difference at touchdown, which is why even spinning the wheel up part of the way helps so much.</span><span class="src-go">Read the source &rarr;</span></a>
+      <a class="src reveal" href="https://jalopnik.com/why-airplane-tires-last-less-than-500-landings-1851282309" target="_blank" rel="noopener"><span class="src-who">Jalopnik, Air Canada figures</span><span class="src-title">Why airplane tires last less than 500 landings.</span><span class="src-why">Figures from Air Canada show that main gear tyres only last somewhere between 300 and 450 landings, and many airlines lease their tyres and pay for each landing.</span><span class="src-go">Read the source &rarr;</span></a>
+      <a class="src reveal" href="https://trid.trb.org/view/310483" target="_blank" rel="noopener"><span class="src-who">Transportation Research Board</span><span class="src-title">Runway rubber removal.</span><span class="src-why">Rubber builds up in the touchdown zone and makes the runway less grippy, especially in the rain. Airports have to close the runway while it's cleaned off.</span><span class="src-go">Read the source &rarr;</span></a>
     </div>
   </section>
 
   <section class="work">
     <h2 class="big small">Our own work</h2>
     <div class="work-row reveal">
-      <div class="work-text"><span class="step-n">Landing test · Project Chrono</span><h3>Halve the speed gap, quarter the heat.</h3><p>We landed a full-size A320 main wheel at 135 knots in Project Chrono, an open-source physics engine. With the wheel starting still, 347 kJ of energy was rubbed into the tyre. Pre-spun to half speed it was 84 kJ, and at 80% just 13 kJ. That's 76% and 96% less, the same trend as the Sussex simulations, and the skid shrank from 6.1 m to 2.2 m.</p><a class="btn" href="tests.html">See the test</a></div>
+      <div class="work-text"><span class="step-n">Landing test · Project Chrono</span><h3>Halve the speed gap, quarter the heat.</h3><p>We landed a full-size A320 main wheel at 135 knots in Project Chrono, an open-source physics engine. With the wheel starting still, 347 kJ of energy was rubbed into the tyre. Pre-spun to half speed it was 84 kJ, and at 80% just 13 kJ. That's 76% and 96% less, the same trend as the Sussex simulations, and the skid shrank from 6.1 m to 2.2 m.</p><a class="btn" href="simulator.html#tests">See the test</a></div>
       <div class="work-media chart-box"><svg class="chart" viewBox="0 0 640 320" role="img" aria-label="Energy into the tyre at touchdown falls from 347 kJ with no prespin to 84 kJ at 50% and 13 kJ at 80%">
         <g class="grid"><line x1="60" x2="580" y1="260.0" y2="260.0"/><text x="50" y="264.0">0</text><line x1="60" x2="580" y1="205.0" y2="205.0"/><text x="50" y="209.0">90</text><line x1="60" x2="580" y1="150.0" y2="150.0"/><text x="50" y="154.0">180</text><line x1="60" x2="580" y1="95.0" y2="95.0"/><text x="50" y="99.0">270</text><line x1="60" x2="580" y1="40.0" y2="40.0"/><text x="50" y="44.0">360</text></g>
         <g class="xax"><text x="60" y="285">0%</text><text x="190" y="285">25%</text><text x="320" y="285">50%</text><text x="450" y="285">75%</text><text x="580" y="285">100%</text></g>
@@ -62,7 +61,7 @@
       </svg><p class="chart-note">Dots: Project Chrono runs. Line: the quarter-the-heat rule.</p></div>
     </div>
     <div class="work-row flip reveal">
-      <div class="work-text"><span class="step-n">3D concept</span><h3>A full-size kit, modelled part by part.</h3><p>We modelled the complete kit for an A320 main wheel in Fusion 360, including every part, the controller and the wiring through the hollow axle. It showed us how everything fits and gave us a first weight estimate. We then rebuilt the load-bearing parts in FreeCAD to test them, and that's how the carrier plate went from 12 mm to 6 mm, half the weight, with a new spacer to keep brake heat out.</p><a class="btn" href="tests.html">See the FreeCAD tests</a></div>
+      <div class="work-text"><span class="step-n">3D concept</span><h3>A full-size kit, modelled part by part.</h3><p>We modelled the complete kit for an A320 main wheel in Fusion 360, including every part, the controller and the wiring through the hollow axle. It showed us how everything fits and gave us a first weight estimate. We then rebuilt the load-bearing parts in FreeCAD to test them, and that's how the carrier plate went from 12 mm to 6 mm, half the weight, with a new spacer to keep brake heat out.</p><a class="btn" href="simulator.html#tests">See the FreeCAD tests</a></div>
       <figure class="work-media dev-still" id="device" data-mode="still"><canvas id="deviceCanvas" role="img" aria-label="Live 3D render of the assembled SpinTouch kit, our concept design"></canvas><figcaption>Live 3D render of our concept. Drag to turn it.</figcaption></figure>
     </div>
     <div class="work-row reveal">

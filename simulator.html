@@ -71,10 +71,9 @@ button,select,input{font:inherit;color:inherit}
   <div class="veil"></div>
   <div class="wait" id="wait">Building the runway, sky and aircraft…</div>
   <div class="tl">
-    <nav class="sitenav"><a href="index.html" class="sn-logo" aria-label="SpinTouch home"><img src="logo.svg" alt="SpinTouch"></a><a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a href="simulator.html" class="on">Simulator</a><a href="research.html">Research</a>
-      <a href="tests.html">Tests</a><a href="team.html">Team</a><a href="contact.html">Get in touch</a></nav><div class="brand">Spin<b>Touch</b> · touchdown simulator</div>
+    <nav class="sitenav"><a href="index.html" class="sn-logo" aria-label="SpinTouch home"><img src="logo.svg" alt="SpinTouch"></a><a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a href="simulator.html" class="on">Simulator &amp; tests</a><a href="research.html">Research</a><a href="team.html">Team</a><a href="contact.html">Get in touch</a></nav><div class="brand">Spin<b>Touch</b> · touchdown simulator</div>
     <h1 id="headline">If one whole side fails, the A320 pulls <em>less</em> than in an everyday crosswind landing</h1>
-    <p class="lede">One real touchdown, worked out wheel by wheel. Pick what fails, choose a camera, and scrub through the first three seconds.</p>
+    <p class="lede">This is a single A320 touchdown, worked out separately for each of the four main wheels. You can choose which motors fail, switch between cameras and drag the slider to move back and forth through the first three seconds on the runway.</p>
   </div>
   <div class="cams" id="cams"></div>
   <div class="bar3">
@@ -84,14 +83,14 @@ button,select,input{font:inherit;color:inherit}
     <button class="chip" id="slow" aria-pressed="true">Slow motion</button>
   </div>
   <aside class="side">
-    <h3>What happens</h3>
+    <h3>Choose what happens</h3>
     <div class="scen" id="scen"></div>
     <div class="row"><label for="pre">Prespin <b id="preV">50%</b></label><input id="pre" type="range" min="0" max="90" step="5" value="50"></div>
     <div class="row"><label>Runway</label><div class="seg" id="surf"><button aria-pressed="true" data-v="dry">Dry</button><button aria-pressed="false" data-v="wet">Wet</button></div></div>
     <div class="row"><label>Pilot uses rudder</label><div class="seg" id="pil"><button aria-pressed="true" data-v="1">On</button><button aria-pressed="false" data-v="0">Off</button></div></div>
     <div class="row"><label for="mag">Sideways motion shown <b id="magV">×40</b></label><input id="mag" type="range" min="1" max="100" value="40"></div>
     <div class="wheels" id="wheels"></div>
-    <p class="honest">Turn and drift are exaggerated on screen so you can see them. This simulator runs our own simplified model in your browser, so its numbers are for comparing cases. The figures we quote were checked separately in Project Chrono and FreeCAD, on the <a href="tests.html">Tests page</a>.</p>
+    <p class="honest">The turning and sideways drift are exaggerated on screen so that you can actually see them. This simulator runs our own simplified model in your browser, so its numbers are best for comparing one case with another. The figures we quote across the site were checked separately in Project Chrono and FreeCAD, and you can see those results <a href="#tests" style="color:#ffb88a">further down this page</a>.</p>
   </aside>
 </section>
 
@@ -135,10 +134,10 @@ button,select,input{font:inherit;color:inherit}
 
   <div class="figrow">
     <div class="fig rv"><div class="cap"><span class="no">Fig. 1</span><h3>Wheels catching up with the runway</h3></div>
-      <p class="what">Wheel speed as a share of runway speed in the first quarter of a second. 100% means rolling with no skid.</p>
+      <p class="what">This shows how fast each wheel is spinning compared with the runway during the first quarter of a second. Once a line reaches 100%, that wheel is rolling properly and has stopped skidding.</p>
       <svg id="cWheel" height="250"></svg><div class="legend" id="lWheel"></div></div>
     <div class="fig rv"><div class="cap"><span class="no">Fig. 2</span><h3>Where the nose points</h3></div>
-      <p class="what">Heading over the first three seconds. Positive is a turn to the right.</p>
+      <p class="what">This is the direction the nose points during the first three seconds after touchdown. A positive value means the aircraft is turning to the right.</p>
       <svg id="cHead" height="250"></svg><div class="legend" id="lHead"></div></div>
   </div>
 
@@ -150,19 +149,118 @@ button,select,input{font:inherit;color:inherit}
 
   <div class="figrow">
     <div class="fig rv"><div class="cap"><span class="no">Fig. 4</span><h3>Heat put into each tyre</h3></div>
-      <p class="what">Energy turned into heat while the tyre slides, in kJ. This is what wears the tread and leaves rubber on the runway.</p>
+      <p class="what">This is the energy, in kilojoules, that turns into heat while each tyre is sliding. That heat is what wears the tread away and leaves black rubber marks on the runway.</p>
       <svg id="cHeat" height="220"></svg></div>
     <div class="fig rv"><div class="cap"><span class="no">Fig. 5</span><h3>Load on the gear</h3></div>
-      <p class="what">Force on each leg as the shock absorbers compress, as a multiple of the aircraft's weight.</p>
+      <p class="what">This shows the force going through each landing gear leg as its shock absorber compresses, as a multiple of the aircraft's weight.</p>
       <svg id="cLoad" height="220"></svg><div class="legend"><span><i style="background:#1d2422"></i>left leg</span><span><i style="background:#249ea0"></i>right leg</span></div></div>
   </div>
 
-  <div class="fig rv"><div class="cap"><span class="no">Table 1</span><h3>Test log, every scenario with the current settings</h3></div>
+  <div class="fig rv"><div class="cap"><span class="no">Table 1</span><h3>Every scenario, run with the settings you've chosen</h3></div>
     <div class="scroll"><table class="log" id="log"></table></div></div>
 
   <p class="hand rv" style="margin:26px 0 4px">so what does it mean?</p>
   <div class="concl rv" id="concl"></div>
 </div></section>
+
+<style>
+.tests .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0 0 30px}
+@media(max-width:860px){.tests .tools{grid-template-columns:minmax(0,1fr)}}
+.tests .tool{border-top:2px solid #1d2422;padding-top:10px;color:#26302e;font-size:15px}
+.tests .tool b{display:block;font:700 20px Outfit;color:#14201e}
+.tests .tool small{display:block;color:#8a7f6a;font-size:13px;margin-bottom:6px}
+.tests .tool a{color:#d14a00;font-weight:600;text-decoration:none}
+.tests .fig p{color:#26302e;font-size:15px;max-width:760px;margin:6px 0 10px}
+.tests .shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 8px}
+.tests .shots.one{grid-template-columns:minmax(0,1fr)}
+@media(max-width:860px){.tests .shots{grid-template-columns:minmax(0,1fr)}}
+.tests figure{margin:0}
+.tests figure img{display:block;width:100%;height:auto;border:1px solid #d8cfbe;background:#eee;cursor:zoom-in}
+.tests figcaption{font-size:13px;color:#4d5856;margin-top:6px}
+.tests .verdict{display:inline-block;margin-top:6px;padding:5px 12px;border-radius:999px;background:#e3f1ea;color:#1f6b47;font-size:13px;font-weight:600}
+.tests .verdict.changed{background:#fdeedd;color:#9a4a07}
+.zoom{position:fixed;inset:0;background:rgba(4,12,13,.92);display:none;align-items:center;justify-content:center;z-index:999;cursor:zoom-out;padding:20px}
+.zoom.on{display:flex}.zoom img{max-width:100%;max-height:100%}
+</style>
+<section class="nb tests" id="tests"><div class="wrap">
+  <p class="hand rv" style="margin:0">checking our claims</p>
+  <h2 class="rv">How we tested every number</h2>
+  <p class="intro rv">The simulator above is our own model, and it's good for comparing one situation with another. But we didn't want any number on this website to rest on a model we wrote ourselves. So we checked each claim again in free, open-source engineering software that universities and companies use for real design work, and saved screenshots of what came out.</p>
+
+  <div class="tools rv">
+    <div class="tool"><b>FreeCAD 26.3</b><small>3D CAD and finite element analysis</small>We built the parts in FreeCAD and set up the structural and heat tests in its FEM workbench. <a href="https://www.freecad.org" target="_blank" rel="noopener">freecad.org</a></div>
+    <div class="tool"><b>CalculiX 2.23</b><small>the solver behind FreeCAD</small>FreeCAD hands the actual maths to CalculiX, which works out the stresses, vibrations, buckling and heat flow. <a href="http://www.calculix.de" target="_blank" rel="noopener">calculix.de</a></div>
+    <div class="tool"><b>Project Chrono 10</b><small>physics engine for vehicles</small>We used Chrono's wheel test rig and its TMeasy tyre model to land a full-size A320 main wheel. <a href="https://projectchrono.org" target="_blank" rel="noopener">projectchrono.org</a></div>
+  </div>
+
+  <div class="fig rv"><div class="cap"><span class="no">Test 1</span><h3>Landing a wheel that's already spinning</h3></div>
+    <p>We wanted to know whether pre-spinning the wheel really cuts the heat by about three quarters, as our own model says. In Project Chrono we dropped a full-size A320 main wheel and tyre onto a runway moving at 135 knots. We did it three times: once with the wheel still, as it is today, then with it pre-spun to 50% and to 80% of the landing speed. Chrono worked out the friction on the tyre every tenth of a millisecond, and we added up all the energy rubbed off while it skidded.</p>
+    <div class="shots one">
+      <figure><img src="img/chrono-drag-energy.jpg" alt="Graphs from Project Chrono showing the friction drag on the tyre and the energy scrubbed off it after touchdown" loading="lazy" width="1400" height="597"><figcaption>On the left is the drag on the tyre and on the right is the energy scrubbed off it, on a dry runway.</figcaption></figure>
+      <figure><img src="img/chrono-frames.jpg" alt="Frames rendered from the Project Chrono wheel test rig" loading="lazy" width="1800" height="570"><figcaption>The Chrono test rig, rendered with POV-Ray. From the outside the two runs look almost the same, and the difference only shows up in the forces.</figcaption></figure>
+    </div>
+    <div class="scroll"><table class="log">
+      <thead><tr><th>Prespin</th><th class="num">Energy into the tyre</th><th class="num">Peak drag</th><th class="num">Skid distance</th></tr></thead>
+      <tbody><tr><td>None, as today</td><td class="num">347 kJ</td><td class="num">185 kN</td><td class="num">6.1 m</td></tr>
+      <tr><td>50%</td><td class="num">84 kJ (76% less)</td><td class="num">130 kN</td><td class="num">2.2 m</td></tr>
+      <tr><td>80%</td><td class="num">13 kJ (96% less)</td><td class="num">53 kN</td><td class="num">0.7 m</td></tr></tbody></table></div>
+    <p>We also tried a wet runway and a very grippy one. The total energy changed a little, but pre-spinning to half speed still left only about a quarter of it every time. That matches the simple physics: if you halve the difference in speed, you quarter the energy.</p>
+    <span class="verdict">The claim holds: 76% less energy at half speed</span></div>
+
+  <div class="fig rv"><div class="cap"><span class="no">Test 2</span><h3>How hot the surface of the tread gets</h3></div>
+    <p>Next we checked that less skidding really means a cooler tread. In FreeCAD we modelled a thin column of tread rubber and heated its surface at the rate Chrono gave us, for as long as the skid lasted. It's a much simpler model than the University of Sussex simulations, so we only use it to compare the two cases. The real peak temperatures we quote, about 307°C falling to 193°C, come from their published work.</p>
+    <div class="shots">
+      <figure><img src="img/fc-tyre-today.jpg" alt="FreeCAD window showing the tread temperature with the wheel starting still" loading="lazy" width="1400" height="778"><figcaption>With the wheel starting still, the surface heats up far more and the heat reaches about twice as deep.</figcaption></figure>
+      <figure><img src="img/fc-tyre-spintouch.jpg" alt="FreeCAD window showing the tread temperature with the wheel pre-spun" loading="lazy" width="1400" height="778"><figcaption>With the wheel pre-spun to half speed, the temperature rise is less than half.</figcaption></figure>
+    </div>
+    <p>The surface temperature rise came out at 692 K for a wheel that starts still and 299 K with SpinTouch, which is 57% less.</p>
+    <span class="verdict">The trend is confirmed</span></div>
+
+  <div class="fig rv"><div class="cap"><span class="no">Test 3</span><h3>How big the motor needs to be</h3></div>
+    <p>We say the motor only needs to be about as powerful as an electric bike motor, around 1.5 kW. To check, we gave Chrono the same wheel and tyre as in Test 1, but this time held in the air, with only the motor and a little bearing friction acting on it. Then we timed how long different motors take to reach half of the touchdown speed.</p>
+    <div class="shots one"><figure><img src="img/chrono-motor.jpg" alt="Graph from Project Chrono of wheel speed against time for two motor sizes" loading="lazy" width="1400" height="700"><figcaption>A 25 N·m motor gets the wheel to 568 rpm in 62 seconds and is using 1.49 kW by the end. A 41 N·m motor does it in 37 seconds at 2.44 kW.</figcaption></figure></div>
+    <span class="verdict">The claim holds: about 1.5 kW and a minute of spin-up</span></div>
+
+  <div class="fig rv"><div class="cap"><span class="no">Test 4</span><h3>Will the carrier plate survive a hard landing?</h3></div>
+    <p>The carrier plate holds the whole motor, so it has to cope with the shock of landing. In FreeCAD we loaded it at 20 g downwards and 10 g sideways, and then again with the extra loads of a hard landing. Our first plate was 12 mm thick. When we saw how much strength it had to spare, we halved it to 6 mm and ran every test again.</p>
+    <div class="shots">
+      <figure><img src="img/fc-mesh.jpg" alt="FreeCAD window showing the meshed carrier plate" loading="lazy" width="1400" height="778"><figcaption>Before solving, FreeCAD splits the plate into 32,748 small tetrahedra.</figcaption></figure>
+      <figure><img src="img/fc-plate12-stress.jpg" alt="FreeCAD window showing the stress in the 12 mm plate" loading="lazy" width="1400" height="778"><figcaption>The highest stress in the 12 mm plate is 21.9 MPa. The aluminium we chose only starts to bend permanently at 276 MPa.</figcaption></figure>
+      <figure><img src="img/fc-plate6-stress.jpg" alt="FreeCAD window showing the stress in the 6 mm plate during a hard landing" loading="lazy" width="1400" height="778"><figcaption>The 6 mm plate in a hard landing reaches 70.2 MPa, which is still almost four times below that limit.</figcaption></figure>
+      <figure><img src="img/fc-plate6-buckling.jpg" alt="FreeCAD window showing the first buckling shape of the 6 mm plate" loading="lazy" width="1400" height="778"><figcaption>We also checked buckling. The 6 mm plate would need about 103 times the hard-landing load before it buckled.</figcaption></figure>
+    </div>
+    <div class="scroll"><table class="log">
+      <thead><tr><th>Plate</th><th class="num">Mass</th><th class="num">Highest stress</th><th class="num">Safety factor</th></tr></thead>
+      <tbody><tr><td>12 mm, normal landing</td><td class="num">2.70 kg</td><td class="num">21.9 MPa</td><td class="num">12.6</td></tr>
+      <tr><td>12 mm, hard landing</td><td class="num">2.70 kg</td><td class="num">23.3 MPa</td><td class="num">11.8</td></tr>
+      <tr><td>6 mm, normal landing</td><td class="num">1.35 kg</td><td class="num">67.9 MPa</td><td class="num">4.1</td></tr>
+      <tr><td>6 mm, hard landing</td><td class="num">1.35 kg</td><td class="num">70.2 MPa</td><td class="num">3.9</td></tr></tbody></table></div>
+    <span class="verdict">The claim holds: half the weight, with a safety factor of 3.9</span></div>
+
+  <div class="fig rv"><div class="cap"><span class="no">Test 5</span><h3>Will it shake or fly apart?</h3></div>
+    <p>A spinning wheel and a vibrating aircraft could make parts resonate. FreeCAD found that the lowest natural frequency of the 12 mm plate is 1,121 Hz, far higher than anything a wheel turning at 568 rpm, which is under ten turns a second, could set off. We also spun the magnet ring at four times its normal working speed to see how much it was stressed.</p>
+    <div class="shots">
+      <figure><img src="img/fc-plate12-mode1.jpg" alt="FreeCAD window showing the first vibration mode of the carrier plate" loading="lazy" width="1400" height="778"><figcaption>The plate's first vibration shape, at 1,121 Hz.</figcaption></figure>
+      <figure><img src="img/fc-ring-stress.jpg" alt="FreeCAD window showing the stress in the spinning rotor ring" loading="lazy" width="1400" height="778"><figcaption>At 2,265 rpm the ring reaches 13.6 MPa. Working it out by hand gives 13.59 MPa, so the model agrees with the textbook formula.</figcaption></figure>
+    </div>
+    <span class="verdict">The claim holds: a safety factor of 18 at four times working speed</span></div>
+
+  <div class="fig rv"><div class="cap"><span class="no">Test 6</span><h3>Keeping the brake heat away from the motor</h3></div>
+    <p>We fit the kit on the outboard side of the wheel to keep it away from the hot brake, but we still wanted to know how much heat reaches it. We took a bad case, with the hub held at 101°C for half an hour after a hot landing. With the plate bolted straight onto the hub, the bolt holes where the motor sits reached about 92°C. That was too hot for us to be comfortable with the magnets, so we added a 6 mm insulating spacer and ran the test again.</p>
+    <div class="shots">
+      <figure><img src="img/fc-heat-nospacer.jpg" alt="FreeCAD window showing the plate temperature after 30 minutes without a spacer" loading="lazy" width="1400" height="778"><figcaption>Without a spacer, the motor side of the plate reaches 92°C. FreeCAD shows temperatures in kelvin.</figcaption></figure>
+      <figure><img src="img/fc-heat-spacer.jpg" alt="FreeCAD window showing the plate temperature after 30 minutes with the insulating spacer" loading="lazy" width="1400" height="778"><figcaption>With the spacer, the motor side stays at 19.5°C.</figcaption></figure>
+    </div>
+    <span class="verdict changed">We changed the design because of this test</span></div>
+
+  <div class="fig rv"><div class="cap"><span class="no">Sketches</span><h3>The updated parts</h3></div>
+    <p>These tests changed our design. The carrier plate is now 6 mm thick instead of 12 mm, and there's an insulating spacer between it and the hub. Here are the updated parts as working models in FreeCAD, shown without dimensions.</p>
+    <div class="shots">
+      <figure><img src="img/fc-concept-parts.jpg" alt="FreeCAD window showing the carrier plate, spacer, stator and rotor ring" loading="lazy" width="1400" height="778"><figcaption>The carrier plate, spacer, stator coils and rotor ring, with the cover hidden.</figcaption></figure>
+      <figure><img src="img/fc-plate6-spacer.jpg" alt="FreeCAD window showing the 6 mm carrier plate on its insulating spacer" loading="lazy" width="1400" height="778"><figcaption>The new 6 mm plate sitting on its spacer.</figcaption></figure>
+    </div></div>
+</div></section>
+<div class="zoom" id="zoom"><img alt=""></div>
 
 <style>
 .notes{background:#0a1416;color:#c6d3d1;padding:30px 0 40px}
@@ -282,12 +380,12 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px;c
 {
 const S = window.SpinSim;
 const SC = [
-  { id: 'today', name: 'Today, no SpinTouch', short: 'Today', note: 'Every wheel lands still and skids', work: [0, 0, 0, 0] },
-  { id: 'all', name: 'SpinTouch working', short: 'SpinTouch working', note: 'All four wheels pre-spun', work: [1, 1, 1, 1] },
-  { id: 'oneWheel', name: 'One wheel failed', short: 'One wheel failed', note: 'Left outer motor dead, it freewheels', work: [0, 1, 1, 1] },
-  { id: 'oneSide', name: 'Whole left side failed', short: 'Left side failed', note: 'The worst uneven case', work: [0, 0, 1, 1] },
-  { id: 'matched', name: 'Left failed, right switched off', short: 'Both sides off', note: 'Controller keeps both sides equal', work: [0, 0, 0, 0] },
-  { id: 'crosswind', name: 'Today, crosswind landing', short: 'Crosswind (today)', note: 'Left gear touches 0.4 s before the right', work: [0, 0, 0, 0], delayRight: 0.4 },
+  { id: 'today', name: 'Today, no SpinTouch', short: 'Today', note: 'Every wheel is still when it touches the runway, so all four skid', work: [0, 0, 0, 0] },
+  { id: 'all', name: 'SpinTouch working', short: 'SpinTouch working', note: 'All four wheels are spun up before landing', work: [1, 1, 1, 1] },
+  { id: 'oneWheel', name: 'One wheel failed', short: 'One wheel failed', note: 'The left outer motor has failed, so that wheel lands still', work: [0, 1, 1, 1] },
+  { id: 'oneSide', name: 'Whole left side failed', short: 'Left side failed', note: 'Both left motors have failed, the most uneven case', work: [0, 0, 1, 1] },
+  { id: 'matched', name: 'Left failed, right switched off', short: 'Both sides off', note: 'The left side failed, so the controller turns the right side off too', work: [0, 0, 0, 0] },
+  { id: 'crosswind', name: 'Today, crosswind landing', short: 'Crosswind (today)', note: 'A normal landing today, with the left gear down 0.4 s before the right', work: [0, 0, 0, 0], delayRight: 0.4 },
 ];
 const CAM = [['chase', 'Chase'], ['wheels', 'Wheels close up'], ['side', 'Side'], ['above', 'From above'], ['low', 'Runway level']];
 const WN = ['Left outer', 'Left inner', 'Right inner', 'Right outer'], WS = ['L out', 'L in', 'R in', 'R out'];
@@ -404,10 +502,10 @@ function runMC() {
   (function slice() {
     if (job !== mcJob) return;
     const t0 = performance.now();
-    while (i < MCN && performance.now() - t0 < 12) { const p = S.randomParams(rand);
+    while (i < MCN && performance.now() - t0 < 5) { const p = S.randomParams(rand);
       rows.forEach(id => data[id].push(S.run(opts(SC.find(s => s.id === id), { p, dt: .001 })).maxYawRate)); i++; }
     $('mcFill').style.width = (i / MCN * 100) + '%'; $('mcTxt').textContent = `Running landings… ${i * 3} of ${MCN * 3}`;
-    if (i < MCN) setTimeout(slice, 0); else { mc = data; $('mcbar').style.display = 'none'; fig3(); concl(); }
+    if (i < MCN) (window.requestIdleCallback ? requestIdleCallback(slice, { timeout: 200 }) : setTimeout(slice, 16)); else { mc = data; $('mcbar').style.display = 'none'; fig3(); concl(); }
   })();
 }
 function fig3() {
@@ -487,6 +585,9 @@ addEventListener('stage-lost', () => { stage = null; $('wait').innerHTML = 'Reco
 addEventListener('stage-restored', () => { stage = window.Stage; stage.reset(); document.documentElement.classList.add('ready'); $('wait').textContent = ''; });
 params(); update(); startLoop();
 if (window.Stage) boot(); else { addEventListener('stage-ready', boot, { once: true }); setTimeout(() => { if (!stage) $('wait').textContent = 'The 3D view needs WebGL. Every result below still works.'; }, 20000); }
+
+/* ---------- click a screenshot to see it full size ---------- */
+{ const z = $('zoom'), zi = z.querySelector('img'); document.querySelectorAll('.tests figure img').forEach(i => i.addEventListener('click', () => { zi.src = i.src; zi.alt = i.alt; z.classList.add('on'); })); z.addEventListener('click', () => z.classList.remove('on')); addEventListener('keydown', e => { if (e.key === 'Escape') z.classList.remove('on'); }); }
 
 /* ---------- smooth scroll and reveals ---------- */
 if (window.gsap && window.ScrollTrigger && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
