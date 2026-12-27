@@ -19,7 +19,7 @@ const rpmBox = document.getElementById("rpm");
 const rpmNum = document.getElementById("rpmNum");
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -356,8 +356,13 @@ function readScroll() {
   p = still ? 0.799 : clamp(-r.top / (section.offsetHeight - window.innerHeight));
   return r.bottom > 0 && r.top < window.innerHeight;
 }
+// when the page is still, the kit only turns slowly, so draw every other frame and leave the GPU for the scroll
+let restP = -1, rest = 0, restOdd = false, restT = 0;
 function loop(now) {
-  if (readScroll()) frame(now);
   requestAnimationFrame(loop);
+  if (document.hidden || !readScroll()) { restT = now; return; }
+  rest = p === restP ? rest + (now - restT) / 1000 : 0; restP = p; restT = now;
+  if (rest > .5) { restOdd = !restOdd; if (restOdd) return; }
+  frame(now);
 }
 requestAnimationFrame(loop);

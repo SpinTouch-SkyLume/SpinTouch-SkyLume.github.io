@@ -399,7 +399,7 @@ function loop(now) { const dt = Math.min(.05, (now - lastT) / 1000);
     settle = Math.abs(target - cur) < 2e-5 ? settle + dt : 0; skip = settle > .4 ? !skip : false;
     if (skip) { lastT0 = now; requestAnimationFrame(loop); return; }
     lastT = now; cur += (target - cur) * Math.min(1, dt * 6); frame(cur, dt);
-    renderer.shadowMap.needsUpdate = Math.abs(cur - shadowP) > 1e-5 || (++shadowTick % 8 === 0); if (renderer.shadowMap.needsUpdate) shadowP = cur;
+    renderer.shadowMap.needsUpdate = Math.abs(cur - shadowP) > 1e-5 || (++shadowTick % 30 === 0); if (renderer.shadowMap.needsUpdate) shadowP = cur;
     composer.render();
     const raw = (now - lastT0) / 1000; if (raw < .25 && !document.hidden) fpsLog.push(raw);
     if (fpsLog.length > 45) { fpsLog.sort((a, b) => a - b); const med = fpsLog[fpsLog.length >> 1]; fpsLog.length = 0;
