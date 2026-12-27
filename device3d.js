@@ -19,12 +19,13 @@ const rpmBox = document.getElementById("rpm");
 const rpmNum = document.getElementById("rpmNum");
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;   // shadow caching: only redrawn when a part moves
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -336,8 +337,10 @@ function frame(now) {
   else if (p < .90) caption("Fitting", "Into the main wheel", "Fitted during a routine wheel change. The brake stays exactly as it is.");
   else caption("Spin-up", "Already rolling", "With the gear down, the motor spins the wheel to about half its landing speed, around 570 rpm for an A320 main wheel.");
 
+  renderer.shadowMap.needsUpdate = p !== shadowP || spinRate > 0 || shadowN-- > 0; if (p !== shadowP) shadowN = 20; shadowP = p;   // parts ease into place for a few frames after a scroll
   renderer.render(scene, camera);
 }
+let shadowP = -1, shadowN = 0;
 
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;

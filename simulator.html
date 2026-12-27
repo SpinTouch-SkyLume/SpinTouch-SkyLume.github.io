@@ -296,7 +296,7 @@ try { Object.assign(st, JSON.parse(localStorage.getItem('spinsim3') || '{}')); }
 const $ = id => document.getElementById(id);
 const save = () => { try { localStorage.setItem('spinsim3', JSON.stringify(st)); } catch (e) {} };
 const opts = (s, extra) => Object.assign({ prespin: s.work.map(w => w * st.pre), delayRight: s.delayRight || 0, surface: st.surface, pilot: st.pilot }, extra);
-let res = null, all = {}, t = -1.2, playing = false, last = 0, stage = null, loopId = 0;
+let res = null, all = {}, t = -1.2, playing = false, last = 0, stage = null, loopId = 0, idleN = 0;
 
 /* ---------- controls ---------- */
 $('scen').innerHTML = SC.map(s => `<button data-id="${s.id}">${s.name}<small>${s.note}</small></button>`).join('');
@@ -468,7 +468,8 @@ function tick(now) {
   const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
   let sdt = 0;
   if (playing) { const sp = st.slow ? (t < -.25 ? .5 : t < .35 ? .07 : .4) : 1; sdt = dt * sp; t = Math.min(3, t + sdt); if (t >= 3) pause(); }
-  if (stage && heroVisible && document.visibilityState === 'visible') { try { stage.frame(res.trace, t, sdt); } catch (e) { console.error(e); } }
+  // paused: nothing moves but the lights and clouds, so draw every third frame
+  if (stage && heroVisible && document.visibilityState === 'visible' && (playing || ++idleN % 3 === 0)) { try { stage.frame(res.trace, t, sdt); } catch (e) { console.error(e); } }
   hud();
 }
 function startLoop() { loopId++; last = performance.now(); tick(last); }

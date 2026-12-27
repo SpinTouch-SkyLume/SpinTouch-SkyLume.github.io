@@ -76,6 +76,9 @@
   document.querySelectorAll('.step video, .work-row img, .parts img, .parts-media img, figure img').forEach(m => { m.classList.add('shutter');
     ST.create({ trigger: m, start: 'top 85%', once: true, onEnter: () => m.classList.add('open') }); });
   addEventListener('load', () => ST.refresh());
+  // videos only play while you can see them (out of sight, out of the GPU)
+  const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { const pr = v.play(); if (pr) pr.catch(() => {}); } else v.pause(); }), { rootMargin: '150px' });
+  document.querySelectorAll('video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); vio.observe(v); });
   // safety net: if a trigger was missed (late-loading media, very fast scrolling), anything on screen still appears
   let rf = 0; document.querySelectorAll('img, video').forEach(m => ['load', 'loadedmetadata', 'error'].forEach(ev => m.addEventListener(ev, () => { clearTimeout(rf); rf = setTimeout(() => ST.refresh(), 200); }, { once: true })));
   const onScreen = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight * .95 && r.bottom > 0; };

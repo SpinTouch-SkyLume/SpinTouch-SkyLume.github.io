@@ -23,12 +23,13 @@ const lowGPU = (() => { if (params.has('low')) return true; if (params.has('high
   const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return true;
   const dbg = gl.getExtension('WEBGL_debug_renderer_info'); const r = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
   return /swiftshader|llvmpipe|software|intel\(r\) (hd|uhd) graphics [2-6]/i.test(r) || (navigator.hardwareConcurrency || 4) <= 2; })();
-const Q = lowGPU ? { dpr: .7, cloudSteps: 22, cloudScale: .4, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5), cloudSteps: 40, cloudScale: .6, shadow: 2048, bloom: 1, refl: 512 };
+const Q = lowGPU ? { dpr: .7, cloudSteps: 22, cloudScale: .35, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.25), cloudSteps: 34, cloudScale: .5, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Q.dpr);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .62;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;   // shadow caching: shadows are only redrawn when something that casts one has moved
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, 1, 1, 60000);
 
@@ -93,6 +94,7 @@ const terrain = new THREE.Mesh(tg, terrainMat);
 terrain.receiveShadow = true; scene.add(terrain);
 
 /* ---------- procedural foliage: L-system trees, Poisson-disk placement, GPU instancing ---------- */
+const treeTiles = [];
 { const R = rnd(8);
   // 1. L-system: F = grow, [ ] = branch, + - & ^ = turn and pitch. Three species grown from different rules.
   const SPECIES = [
@@ -123,7 +125,7 @@ terrain.receiveShadow = true; scene.add(terrain);
     for (const p of leaves) { const g = new THREE.IcosahedronGeometry(sp.leaf * (.7 + RR() * .6), 0); const pp = g.attributes.position;
       for (let i = 0; i < pp.count; i++) pp.setXYZ(i, pp.getX(i) * (1 + (RR() - .5) * .4), pp.getY(i) * .75, pp.getZ(i) * (1 + (RR() - .5) * .4));
       g.translate(p.x, p.y, p.z); lg.push(g); }
-    const merge = gs => { const out = mergeGeometries(gs.map(g => { g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; })); out.computeVertexNormals(); return out; };
+    const merge = gs => { let out = mergeGeometries(gs.map(g => { g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; })); out.deleteAttribute('normal'); out = mergeVertices(out, 1e-3); out.computeVertexNormals(); return out; };   // vertex indexing: every shared corner stored once
     return { wood: merge(wg), leaves: merge(lg) };
   }
   // 2. Poisson-disk sampling (Bridson): natural spacing, no clumps, no gaps, then thinned by a noise "forest" mask
@@ -145,14 +147,24 @@ terrain.receiveShadow = true; scene.add(terrain);
     if (vn(x * .006, z * .006) < .45) continue; const h = terrainH(x, z); if (h > 420) continue;
     placed[Math.min(2, vn(x * .002 + 7, z * .002) * 3 | 0)].push([x, h, z]); }
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), col = new THREE.Color(), Y = new THREE.Vector3(0, 1, 0);
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x3a2b20, roughness: 1 }), leafMat = new THREE.MeshStandardMaterial({ roughness: .85, flatShading: true });
   SPECIES.forEach((sp, si) => { const list = placed[si]; if (!list.length) return; const g = grow(sp, 11 + si * 7);
-    const wood = new THREE.InstancedMesh(g.wood, new THREE.MeshStandardMaterial({ color: 0x3a2b20, roughness: 1 }), list.length);
-    const leaf = new THREE.InstancedMesh(g.leaves, new THREE.MeshStandardMaterial({ roughness: .85, flatShading: true }), list.length);
-    list.forEach(([x, h, z], i) => { const s = .8 + R() * .7; pos.set(x, h - .3, z); q.setFromAxisAngle(Y, R() * 6.283); sc.set(s, s * (.85 + R() * .35), s); m.compose(pos, q, sc);
-      wood.setMatrixAt(i, m); leaf.setMatrixAt(i, m); col.setHSL(sp.hue + (R() - .5) * .05, .25 + R() * .15, .08 + R() * .06); leaf.setColorAt(i, col); });
-    leaf.castShadow = wood.castShadow = true; scene.add(wood, leaf); });
+    // level of detail: far away the whole tree is one low-poly blob with the same outline
+    const farG = new THREE.IcosahedronGeometry(1, 0); farG.scale(sp.leaf * 2.6, sp.leaf * 3.2, sp.leaf * 2.6); g.leaves.computeBoundingBox(); farG.translate(0, (g.leaves.boundingBox.min.y + g.leaves.boundingBox.max.y) / 2, 0);
+    const items = list.map(([x, h, z]) => { const s = .8 + R() * .7; pos.set(x, h - .3, z); q.setFromAxisAngle(Y, R() * 6.283); sc.set(s, s * (.85 + R() * .35), s); m.compose(pos, q, sc);
+      col.setHSL(sp.hue + (R() - .5) * .05, .25 + R() * .15, .08 + R() * .06); return { x, z, m: m.clone(), c: col.clone() }; });
+  const tiles = new Map(); items.forEach(it => { const k = Math.floor(it.x / 1000) + ',' + Math.floor(it.z / 1000); if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(it); });
+  tiles.forEach(list => { const mk = (g, mat, colour) => { const im = new THREE.InstancedMesh(g, mat, list.length); list.forEach((it, i) => { im.setMatrixAt(i, it.m); if (colour) im.setColorAt(i, it.c); }); im.computeBoundingSphere(); return im; };
+    const near = mk(g.leaves, leafMat, true), far = mk(farG, leafMat, true), tr = mk(g.wood, woodMat, false);
+    near.castShadow = true; scene.add(near, far, tr); treeTiles.push({ c: near.boundingSphere.center.clone(), near, far, tr, all: [near, far, tr] }); });
+  });
 }
 
+
+/* level of detail + frustum culling for the forest: each 1 km tile is its own instanced batch, so the camera skips tiles
+   it can't see, far tiles swap to a simpler tree, and trunks are dropped where they are too small to notice */
+function treeLOD(far) { const cp = camera.position; for (const t of treeTiles) { const d = t.c.distanceTo(cp);
+  t.near.visible = d < 1500; t.far.visible = d >= 1500 && d < far; t.tr.visible = d < 900; } }
 /* ---------- runway: procedural asphalt + wet planar reflection ---------- */
 const RW = 45, RL = 3200, RX = 1200;
 const asphalt = ctex(1024, 1024, (g, w, h) => { g.fillStyle = '#2b2e30'; g.fillRect(0, 0, w, h); const R = rnd(7); for (let i = 0; i < 70000; i++) { const v = R() > .5 ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},${.03 + R() * .05})`; g.fillRect(R() * w, R() * h, 1 + R() * 2, 1 + R() * 2); } }, [100, 2]);
@@ -240,7 +252,9 @@ const cloudMat = new THREE.ShaderMaterial({
 const clouds = new THREE.Mesh(new THREE.BoxGeometry(60000, CLOUD.y1 - CLOUD.y0, 60000), cloudMat);
 clouds.position.y = (CLOUD.y0 + CLOUD.y1) / 2; clouds.frustumCulled = false; clouds.renderOrder = 2;
 const cloudScene = new THREE.Scene(); cloudScene.add(clouds); // drawn at reduced resolution by CloudPass below
-{ const ob = wet.onBeforeRender; wet.onBeforeRender = function (r, s, c) { const v = clouds.visible; clouds.visible = false; ob.call(this, r, s, c); clouds.visible = v; }; }
+{ const ob = wet.onBeforeRender; wet.onBeforeRender = function (r, s, c) { const v = clouds.visible; clouds.visible = false; const tv = treeTiles.map(t => t.all.map(o => o.visible)); treeTiles.forEach(t => t.all.forEach(o => o.visible = false));
+  const su = r.shadowMap.autoUpdate, sn = r.shadowMap.needsUpdate; r.shadowMap.needsUpdate = false; ob.call(this, r, s, c); r.shadowMap.needsUpdate = sn;   // the mirror skips the forest and reuses the cached shadows
+  treeTiles.forEach((t, i) => t.all.forEach((o, j) => o.visible = tv[i][j])); clouds.visible = v; }; }
 
 /* ---------- the airliner (procedural modelling, PBR) ---------- */
 const plane = new THREE.Group(); scene.add(plane);
@@ -353,11 +367,12 @@ const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uSun: { val
       // chromatic aberration toward the edges
       vec2 cc = uv - .5; float ca = dot(cc, cc) * .012; col.r = mix(col.r, texture2D(tDiffuse, uv + cc * ca).r, .7); col.b = mix(col.b, texture2D(tDiffuse, uv - cc * ca).b, .7);
       // god rays: radial march toward the sun through bright pixels
-      if (uSunVis > .01) { vec2 d = (uv - uSun) / 48. * .92; vec2 c = uv; float ill = 1.; vec3 gr = vec3(0.);
-        for (int i = 0; i < 48; i++) { c -= d; vec3 s = texture2D(tDiffuse, clamp(c, 0., 1.)).rgb; gr += min(s * max(lum(s) - 9., 0.), vec3(4.)) * ill; ill *= .965; }
+      if (uSunVis > .01) { vec2 d = (uv - uSun) / 28. * .92; vec2 c = uv + d * (h12(uv * 900. + uTime) - .5); float ill = 1.; vec3 gr = vec3(0.);
+        for (int i = 0; i < 28; i++) { c -= d; vec3 s = texture2D(tDiffuse, clamp(c, 0., 1.)).rgb; gr += min(s * max(lum(s) - 9., 0.), vec3(4.)) * ill; ill *= .94; }
+        gr *= 1.6;
         col += gr * .03 * uSunVis; }
       // anamorphic streak: horizontal smear of the brightest highlights
-      vec3 st = vec3(0.); for (int i = -14; i <= 14; i++) { vec3 s = texture2D(tDiffuse, uv + vec2(float(i) * .011 / uAspect * 1.6, 0.)).rgb; st += min(s * max(lum(s) - 14., 0.), vec3(6.)) * exp(-abs(float(i)) * .2); }
+      vec3 st = vec3(0.); for (int i = -7; i <= 7; i++) { vec3 s = texture2D(tDiffuse, uv + vec2(float(i) * .022 / uAspect * 1.6, 0.)).rgb; st += min(s * max(lum(s) - 14., 0.), vec3(6.)) * exp(-abs(float(i)) * .4) * 2.; }
       col += st * vec3(.35, .62, 1.) * .03;
       // colour grade: teal in the shadows, amber in the highlights, gentle filmic contrast
       float L = lum(col); col = mix(col, col * vec3(.84, 1.0, 1.1), (1. - smoothstep(0., .3, L)) * .45); col = mix(col, col * vec3(1.08, 1., .88), smoothstep(.45, 1.6, L) * .35);
@@ -482,16 +497,23 @@ function frame(trace, t, dt) {
   const v = tmp.set(...c.l).project(camera).clone(), v0 = prevLook.clone().project(camera);
   lens.uniforms.uVel.value.lerp(new THREE.Vector2((v.x - v0.x) * .75, (v.y - v0.y) * .75), .35).clampLength(0, .012);
   prevLook.set(...c.l); lens.uniforms.uTime.value = idle; cloudMat.uniforms.uTime.value = idle;
-  renderer.toneMappingExposure = .78; scene.fog.density = .00011; wet.visible = wetOn && camera.position.y < 400;
+  renderer.toneMappingExposure = .78; scene.fog.density = .00011; wet.visible = wetOn && camera.position.y < 60; treeLOD(tier >= 2 ? 5000 : 9000);
 }
 let idle = 0;
 function resetRun() { sHead = 0; aBirth.fill(-99); sg.attributes.birth.needsUpdate = true; mx.clearRect(0, 0, MW, MH); mTex.needsUpdate = true; lastW.fill(null); lastT = -9; }
 function resize() { const r = canvas.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); lens.uniforms.uAspect.value = w / h; }
 new ResizeObserver(resize).observe(canvas); resize();
-let noWet = false;
+let noWet = false, shT = -99, shCam = '', shTick = 0, tier = 0; const fts = []; let lastF = performance.now();
+// if frames run slow, step quality down once or twice (sharpness, cloud detail, mirror) instead of stuttering
+function adapt() { const now = performance.now(), d = (now - lastF) / 1000; lastF = now; if (d < .25 && !document.hidden) fts.push(d);
+  if (fts.length > 45) { fts.sort((a, b) => a - b); const med = fts[fts.length >> 1]; fts.length = 0;
+    if (med > 1 / 40 && tier < 3) { tier++; renderer.setPixelRatio(Math.max(.6, renderer.getPixelRatio() * .82)); cloudPass.scale = Math.max(.3, cloudPass.scale * .8);
+      cloudMat.uniforms.uSteps.value = Math.max(16, cloudMat.uniforms.uSteps.value - 8); resize(); } } }
 try { renderer.compile(scene, camera); } catch (e) {}
 window.Stage = {
-  frame: (trace, t, dt) => { frame(trace, t, dt); composer.render(); },
+  frame: (trace, t, dt) => { frame(trace, t, dt);
+    renderer.shadowMap.needsUpdate = t !== shT || camMode !== shCam || (++shTick % 8 === 0); shT = t; shCam = camMode;   // shadows only redrawn when the aircraft moves
+    composer.render(); adapt(); },
   set: o => { if (o.wet != null) wetOn = o.wet; if (o.cam) camMode = o.cam; if (o.mag != null) mag = o.mag; if (o.works) worksMask = o.works; if (o.prespin != null) prespin = o.prespin; },
   reset: resetRun, lowGPU,
 };

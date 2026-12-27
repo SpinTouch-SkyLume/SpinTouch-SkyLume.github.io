@@ -24,12 +24,13 @@ const lowGPU = (() => { if (params.has('low')) return true; if (params.has('high
   const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return true;
   const dbg = gl.getExtension('WEBGL_debug_renderer_info'); const r = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
   return /swiftshader|llvmpipe|software|intel\(r\) (hd|uhd) graphics [2-6]/i.test(r) || (navigator.hardwareConcurrency || 4) <= 2; })();
-const Q = lowGPU ? { dpr: .7, cloudSteps: 22, cloudScale: .4, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5), cloudSteps: 40, cloudScale: .6, shadow: 2048, bloom: 1, refl: 512 };
+const Q = lowGPU ? { dpr: .7, cloudSteps: 22, cloudScale: .35, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.25), cloudSteps: 34, cloudScale: .5, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Q.dpr);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .62;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;   // shadow caching: shadows are only redrawn when something that casts one has moved
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, 1, 1, 60000);
 
@@ -82,18 +83,28 @@ const grain = ctex(512, 512, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(
 const terrain = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, map: grain }));
 terrain.receiveShadow = true; scene.add(terrain);
 
-/* ---------- procedural foliage: instanced trees ---------- */
+/* ---------- procedural foliage: seeded, instanced trees (one copy of each tree drawn thousands of times) ---------- */
+const treeTiles = [];
 { const N = lowGPU ? 2500 : 6000, R = rnd(8);
   const trunkG = new THREE.CylinderGeometry(.25, .35, 3, 5); trunkG.translate(0, 1.5, 0);
   const crownG = new THREE.ConeGeometry(2.2, 7, 9, 3); { const pp = crownG.attributes.position, RR = rnd(3); for (let i = 0; i < pp.count; i++) { if (pp.getY(i) < 3.4) pp.setXYZ(i, pp.getX(i) * (.8 + RR() * .45), pp.getY(i) + (RR() - .5) * .6, pp.getZ(i) * (.8 + RR() * .45)); } crownG.computeVertexNormals(); } crownG.translate(0, 6, 0);
-  const trunks = new THREE.InstancedMesh(trunkG, new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 1 }), N);
-  const crowns = new THREE.InstancedMesh(crownG, new THREE.MeshStandardMaterial({ roughness: .9 }), N);
+  const crownFar = new THREE.ConeGeometry(2.2, 7, 5, 1); crownFar.translate(0, 6, 0);   // the simple far-away tree
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 1 }), crownMat = new THREE.MeshStandardMaterial({ roughness: .9 }), items = [];
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), pos = new THREE.Vector3(), col = new THREE.Color(); let k = 0;
   for (let i = 0; i < N * 4 && k < N; i++) { const x = -2500 + R() * 7500, z = (R() - .5) * 4000; if (Math.abs(z) < 160 && x > -900 && x < 3300) continue;
     if (vn(x * .006, z * .006) < .48) continue; const h = terrainH(x, z); if (h > 500) continue;
     const sc = .7 + R() * .9; pos.set(x, h, z); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6.28); s.set(sc, sc * (.8 + R() * .5), sc); m.compose(pos, q, s);
-    trunks.setMatrixAt(k, m); crowns.setMatrixAt(k, m); col.setHSL(.24 + R() * .08, .18 + R() * .15, .07 + R() * .05); crowns.setColorAt(k, col); k++; }
-  trunks.count = crowns.count = k; crowns.castShadow = true; scene.add(trunks, crowns); }
+    col.setHSL(.24 + R() * .08, .18 + R() * .15, .07 + R() * .05); items.push({ x, z, m: m.clone(), c: col.clone() }); k++; }
+  const tiles = new Map(); items.forEach(it => { const k = Math.floor(it.x / 1000) + ',' + Math.floor(it.z / 1000); if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(it); });
+  tiles.forEach(list => { const mk = (g, mat, colour) => { const im = new THREE.InstancedMesh(g, mat, list.length); list.forEach((it, i) => { im.setMatrixAt(i, it.m); if (colour) im.setColorAt(i, it.c); }); im.computeBoundingSphere(); return im; };
+    const near = mk(crownG, crownMat, true), far = mk(crownFar, crownMat, true), tr = mk(trunkG, trunkMat, false);
+    near.castShadow = true; scene.add(near, far, tr); treeTiles.push({ c: near.boundingSphere.center.clone(), near, far, tr, all: [near, far, tr] }); });
+}
+/* level of detail + frustum culling for the forest: each 1 km tile is its own instanced batch, so the camera skips tiles
+   it can't see, far tiles swap to a simpler tree, and trunks are dropped where they are too small to notice */
+function treeLOD(far) { const cp = camera.position; for (const t of treeTiles) { const d = t.c.distanceTo(cp);
+  t.near.visible = d < 1500; t.far.visible = d >= 1500 && d < far; t.tr.visible = d < 900; } }
+
 
 /* ---------- runway: procedural asphalt + wet planar reflection ---------- */
 const RW = 45, RL = 3200, RX = 1200;
@@ -163,7 +174,9 @@ const cloudMat = new THREE.ShaderMaterial({
 const clouds = new THREE.Mesh(new THREE.BoxGeometry(60000, CLOUD.y1 - CLOUD.y0, 60000), cloudMat);
 clouds.position.y = (CLOUD.y0 + CLOUD.y1) / 2; clouds.frustumCulled = false; clouds.renderOrder = 2;
 const cloudScene = new THREE.Scene(); cloudScene.add(clouds); // drawn at reduced resolution by CloudPass below
-{ const ob = wet.onBeforeRender; wet.onBeforeRender = function (r, s, c) { const v = clouds.visible; clouds.visible = false; ob.call(this, r, s, c); clouds.visible = v; }; }
+{ const ob = wet.onBeforeRender; wet.onBeforeRender = function (r, s, c) { const v = clouds.visible; clouds.visible = false; const tv = treeTiles.map(t => t.all.map(o => o.visible)); treeTiles.forEach(t => t.all.forEach(o => o.visible = false));
+  const su = r.shadowMap.autoUpdate, sn = r.shadowMap.needsUpdate; r.shadowMap.needsUpdate = false; ob.call(this, r, s, c); r.shadowMap.needsUpdate = sn;   // the mirror skips the forest and reuses the cached shadows
+  treeTiles.forEach((t, i) => t.all.forEach((o, j) => o.visible = tv[i][j])); clouds.visible = v; }; }
 
 /* ---------- the airliner (procedural modelling, PBR) ---------- */
 const plane = new THREE.Group(); scene.add(plane);
@@ -292,11 +305,12 @@ const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uSun: { val
       // chromatic aberration toward the edges
       vec2 cc = uv - .5; float ca = dot(cc, cc) * .012; col.r = mix(col.r, texture2D(tDiffuse, uv + cc * ca).r, .7); col.b = mix(col.b, texture2D(tDiffuse, uv - cc * ca).b, .7);
       // god rays: radial march toward the sun through bright pixels
-      if (uSunVis > .01) { vec2 d = (uv - uSun) / 48. * .92; vec2 c = uv; float ill = 1.; vec3 gr = vec3(0.);
-        for (int i = 0; i < 48; i++) { c -= d; vec3 s = texture2D(tDiffuse, clamp(c, 0., 1.)).rgb; gr += min(s * max(lum(s) - 9., 0.), vec3(4.)) * ill; ill *= .965; }
+      if (uSunVis > .01) { vec2 d = (uv - uSun) / 28. * .92; vec2 c = uv + d * (h12(uv * 900. + uTime) - .5); float ill = 1.; vec3 gr = vec3(0.);
+        for (int i = 0; i < 28; i++) { c -= d; vec3 s = texture2D(tDiffuse, clamp(c, 0., 1.)).rgb; gr += min(s * max(lum(s) - 9., 0.), vec3(4.)) * ill; ill *= .94; }
+        gr *= 1.6;
         col += gr * .03 * uSunVis; }
       // anamorphic streak: horizontal smear of the brightest highlights
-      vec3 st = vec3(0.); for (int i = -14; i <= 14; i++) { vec3 s = texture2D(tDiffuse, uv + vec2(float(i) * .011 / uAspect * 1.6, 0.)).rgb; st += min(s * max(lum(s) - 14., 0.), vec3(6.)) * exp(-abs(float(i)) * .2); }
+      vec3 st = vec3(0.); for (int i = -7; i <= 7; i++) { vec3 s = texture2D(tDiffuse, uv + vec2(float(i) * .022 / uAspect * 1.6, 0.)).rgb; st += min(s * max(lum(s) - 14., 0.), vec3(6.)) * exp(-abs(float(i)) * .4) * 2.; }
       col += st * vec3(.35, .62, 1.) * .03;
       // colour grade: teal in the shadows, amber in the highlights, gentle filmic contrast
       float L = lum(col); col = mix(col, col * vec3(.84, 1.0, 1.1), (1. - smoothstep(0., .3, L)) * .45); col = mix(col, col * vec3(1.08, 1., .88), smoothstep(.45, 1.6, L) * .35);
@@ -356,7 +370,8 @@ function frame(p, dt) {
   // exposure + fog follow altitude (thin, bright air above the clouds; denser haze near the ground)
   renderer.toneMappingExposure = lerp(.55, .8, seg(p, .2, .45)) * lerp(1, .82, seg(p, .86, 1));
   scene.fog.density = lerp(.000035, .00011, seg(p, .25, .45));
-  wet.visible = !noWet && camera.position.y < 400;
+  wet.visible = !noWet && camera.position.y < 40 && p > .5;   // the wet-runway mirror only runs when the camera is down at the runway
+  treeLOD(tier >= 2 ? 5000 : 9000);
   hud(p, S, wSpeed);
 }
 const $ = id => document.getElementById(id), hA = $('hudAlt'), hS = $('hudSpd'), hR = $('hudRpm'), hSt = $('hudState'), tl = $('tlFill');
@@ -377,12 +392,20 @@ function progress() { const r = journey.getBoundingClientRect(); return clamp(-r
 new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { rootMargin: '200px' }).observe(journey);
 window.__cinema = { THREE, scene, clouds, cloudPass, bloom, lens, renderer, camera, setP: p => { target = cur = p; }, render: (p, dt = 1 / 30) => { frame(p, dt); composer.render(); } };
 const fpsLog = []; let tier = 0, lastT0 = performance.now(), noWet = false;
-function loop(now) { const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
-  if (visible && !window.__manual && !window.__hold) { target = progress(); cur += (target - cur) * Math.min(1, dt * 6); frame(cur, dt); composer.render();
+let settle = 0, skip = false, shadowP = -1, shadowTick = 0;
+function loop(now) { const dt = Math.min(.05, (now - lastT) / 1000);
+  if (visible && !window.__manual && !window.__hold && !document.hidden) { target = progress();
+    // when the scroll has come to rest, nothing big moves: draw every other frame and save the GPU
+    settle = Math.abs(target - cur) < 2e-5 ? settle + dt : 0; skip = settle > .4 ? !skip : false;
+    if (skip) { lastT0 = now; requestAnimationFrame(loop); return; }
+    lastT = now; cur += (target - cur) * Math.min(1, dt * 6); frame(cur, dt);
+    renderer.shadowMap.needsUpdate = Math.abs(cur - shadowP) > 1e-5 || (++shadowTick % 8 === 0); if (renderer.shadowMap.needsUpdate) shadowP = cur;
+    composer.render();
     const raw = (now - lastT0) / 1000; if (raw < .25 && !document.hidden) fpsLog.push(raw);
     if (fpsLog.length > 45) { fpsLog.sort((a, b) => a - b); const med = fpsLog[fpsLog.length >> 1]; fpsLog.length = 0;
       if (med > 1 / 40 && tier < 3) { tier++; renderer.setPixelRatio(Math.max(.6, renderer.getPixelRatio() * .82)); cloudPass.scale = Math.max(.3, cloudPass.scale * .8);
         cloudMat.uniforms.uSteps.value = Math.max(16, cloudMat.uniforms.uSteps.value - 8); if (tier >= 2) { wet.visible = false; noWet = true; } resize(); } } }
+  else lastT = now;
   lastT0 = now;
   requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
