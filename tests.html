@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tests | SpinTouch</title>
+  <meta name="description" content="Ten engineering tests of the SpinTouch kit: stress, bending, safety, vibration, spin, heat and tyre wear, run with open-source simulation software.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&family=Inter:wght@400;500;600&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="motion.css">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+  <style>
+    .tests{max-width:1120px;margin:0 auto;padding:40px 22px 70px}
+    .tests .intro{max-width:760px;font-size:1.05rem;line-height:1.65;color:#2c3a39}
+    .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:26px 0 40px}
+    .how div{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 10px 30px -20px rgba(0,50,50,.4)}
+    .how b{display:block;font:700 1.05rem Outfit,sans-serif;color:#0d3d3e;margin-bottom:4px}
+    .how span{font-size:.92rem;color:#4b5b5a;line-height:1.5}
+    .test{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start;background:#fff;border-radius:22px;padding:24px;margin:0 0 26px;box-shadow:0 22px 50px -34px rgba(0,50,50,.45)}
+    .test.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+    .test.flip .fig{order:2}
+    .fig{position:relative}
+    .fig canvas{display:block;width:100%;height:auto;border-radius:14px;background:#fbfaf7}
+    .fig .tip{position:absolute;pointer-events:none;background:#0b1f20;color:#fff;font:600 .8rem Inter,sans-serif;padding:5px 8px;border-radius:7px;transform:translate(-50%,-130%);white-space:nowrap;opacity:0;transition:opacity .12s}
+    .fig .chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+    .fig .chips button{border:1px solid #cfd8d7;background:#fff;border-radius:999px;padding:6px 12px;font:500 .85rem Inter,sans-serif;cursor:pointer;min-height:34px}
+    .fig .chips button[aria-pressed=true]{background:#fd5901;border-color:#fd5901;color:#fff}
+    .no{font:600 .8rem 'JetBrains Mono',monospace;color:#fd5901;letter-spacing:.06em}
+    .test h2{font:700 1.45rem/1.15 Outfit,sans-serif;color:#0d3d3e;margin:6px 0 12px}
+    .test h3{font:600 .78rem Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#7a8b89;margin:14px 0 4px}
+    .test p{margin:0;color:#2c3a39;line-height:1.6;font-size:.97rem}
+    .kpi{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 4px}
+    .kpi div{border-top:2px solid #0d3d3e;padding-top:6px;min-width:120px}
+    .kpi b{display:block;font:800 1.6rem Outfit,sans-serif;color:#0d3d3e}
+    .kpi span{font-size:.8rem;color:#5b6b6a}
+    .verdict{display:inline-block;margin-top:12px;background:#e6f4f1;color:#0f6b52;font:600 .85rem Inter,sans-serif;padding:6px 10px;border-radius:8px}
+    .verdict.warn{background:#fff1e6;color:#a8430b}
+    .note-hand{font-family:Caveat,cursive;color:#d14a00;font-size:1.25rem}
+    .limits{background:#0d2526;color:#d6e3e1;border-radius:22px;padding:26px 28px;margin-top:34px}
+    .limits h2{color:#fff;font:700 1.4rem Outfit,sans-serif;margin:0 0 10px}
+    .limits li{margin:6px 0;line-height:1.55}
+    @media(max-width:860px){.test,.test.flip{grid-template-columns:minmax(0,1fr)}.test.flip .fig{order:0}.how{grid-template-columns:minmax(0,1fr)}}
+  </style>
+</head>
+<body class="inner">
+
+  <header class="nav">
+    <a href="index.html" class="logo" aria-label="SpinTouch home"><img src="logo.svg" alt="SpinTouch"></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="how-it-works.html">How it works</a><a href="simulator.html">Simulator</a><a href="tests.html" class="active">Tests</a>
+      <a href="research.html">Research</a>
+      <a href="team.html">Team</a>
+      <a href="contact.html" class="nav-cta">Get in touch</a>
+    </nav>
+  </header>
+
+  <section class="page-head" data-sky="dawn">
+    <p class="eyebrow">Engineering tests</p>
+    <h1>Ten tests before we cut any metal.</h1>
+    <p class="lead">We put the SpinTouch kit through ten virtual tests: stress, bending, safety margin, vibration, spin, heat and tyre wear. Every chart below is drawn live from our results.</p>
+  </section>
+
+  <section class="tests">
+    <p class="intro">We used free, open-source engineering software. <b>gmsh</b> cut the parts into small pieces (a mesh) and <b>scikit-fem</b> solved the physics on them, the same way Ansys or Fusion would. Each test takes the toughest moment of a landing, one wheel at a time. Hover over any chart to read its values.</p>
+    <div class="how">
+      <div><b>The part</b><span>The aluminium mounting plate that holds the kit to the wheel: 360 mm across, 12 mm thick, 8 bolts, 6 cut-outs, 2.7 kg.</span></div>
+      <div><b>The loads</b><span>The 14 kg kit hit by 20 g at touchdown, 10 g sideways, and the motor's full 41 N m of torque, all at once.</span></div>
+      <div><b>The pass mark</b><span>Stress must stay well under the metal's yield strength (276 MPa for aluminium 6061-T6). Aircraft parts usually need a safety factor of at least 1.5.</span></div>
+    </div>
+
+    <article class="test reveal" id="t1">
+      <div class="fig"><canvas data-fig="setup" width="640" height="560" aria-label="Top view of the mounting plate with the bolt holes held fixed and the loads at the centre"></canvas><div class="tip"></div></div>
+      <div><span class="no">TEST 01 · SET-UP</span><h2>Building the virtual test</h2>
+        <h3>What we did</h3><p>We cut the plate into 33,114 small four-sided pieces (9,630 corner points), each able to stretch and bend. The 8 bolt holes are held fixed, like bolts into the wheel hub. All the loads go in through the centre hole, where the motor sits.</p>
+        <div class="kpi"><div><b>33,114</b><span>pieces in the mesh</span></div><div><b>181,167</b><span>equations solved at once</span></div><div><b>2.70 kg</b><span>plate mass</span></div></div>
+        <h3>Why it matters</h3><p>A finer mesh gives a more exact answer. Each piece uses curved (second-order) shapes, so bending is captured accurately.</p></div>
+    </article>
+
+    <article class="test flip reveal" id="t2">
+      <div class="fig"><canvas data-fig="vm" width="640" height="560" aria-label="Stress map of the plate under the combined landing load"></canvas><div class="tip"></div></div>
+      <div><span class="no">TEST 02 · STRESS</span><h2>Where the plate works hardest</h2>
+        <h3>What we tested</h3><p>All three landing loads together: 20 g down, 10 g sideways and full motor torque. The colours show the von Mises stress, one number for how hard the metal is being pulled and twisted at each point.</p>
+        <div class="kpi"><div><b>21.5 MPa</b><span>highest stress (at a bolt hole edge)</span></div><div><b>276 MPa</b><span>aluminium yield</span></div></div>
+        <h3>What it means</h3><p>The highest stress sits at the edges of the bolt holes, where the sideways load bends the plate. Even there it reaches less than a tenth of what the aluminium can take. (The map is lightly smoothed for display; 21.5 MPa is the solver's exact peak, right at a hole edge.)</p>
+        <span class="verdict">Pass</span></div>
+    </article>
+
+    <article class="test reveal" id="t3">
+      <div class="fig"><canvas data-fig="disp" width="640" height="560" aria-label="Deflection map of the plate under the combined landing load"></canvas><div class="tip"></div></div>
+      <div><span class="no">TEST 03 · BENDING</span><h2>How far the plate moves</h2>
+        <h3>What we tested</h3><p>The same combined load, now showing how far each point moves from where it started.</p>
+        <div class="kpi"><div><b>70 µm</b><span>most movement, at the centre hole</span></div><div><b>0.07 mm</b><span>about the thickness of a hair</span></div></div>
+        <h3>What it means</h3><p>The motor keeps its air gap: the stator and rotor stay lined up within a hair's width during a landing. Almost all the movement comes from the sideways load.</p>
+        <span class="verdict">Pass</span></div>
+    </article>
+
+    <article class="test flip reveal" id="t4">
+      <div class="fig"><canvas data-fig="sf" width="640" height="560" aria-label="Safety factor map of the plate"></canvas><div class="tip"></div></div>
+      <div><span class="no">TEST 04 · SAFETY MARGIN</span><h2>How much stronger than needed</h2>
+        <h3>What we tested</h3><p>The safety factor at every point: the aluminium's yield strength divided by the stress there. A factor of 2 means the part could take twice the load before bending for good.</p>
+        <div class="kpi"><div><b>12.8</b><span>lowest safety factor</span></div><div><b>1.5</b><span>usual aircraft minimum</span></div></div>
+        <h3>What it means</h3><p>The weakest spot is still almost 13 times stronger than it needs to be, so this plate is heavier than it needs to be. Test 10 looks at how thin it could go.</p>
+        <span class="verdict">Pass, with room to save weight</span></div>
+    </article>
+
+    <article class="test reveal" id="t5">
+      <div class="fig"><canvas data-fig="cases" width="640" height="460" aria-label="Bar chart of the highest stress for each load case"></canvas><div class="tip"></div></div>
+      <div><span class="no">TEST 05 · LOAD CASES</span><h2>Which load matters most</h2>
+        <h3>What we tested</h3><p>Each load on its own, all three together, and a hard landing at 40 g, twice the normal touchdown shock.</p>
+        <h3>What we found</h3><p>The sideways load does almost all the damage (20.4 MPa). Touchdown alone gives 2.7 MPa, and the motor's torque only 0.3 MPa. Doubling the touchdown shock in a hard landing only lifts the peak from 21.5 to 23.3 MPa.</p>
+        <h3>What it means</h3><p>To make the plate lighter we should stiffen it against bending, with ribs, rather than just make it thicker. The motor torque is no worry for the plate.</p>
+        <span class="verdict">Pass in every case</span></div>
+    </article>
+
+    <article class="test flip reveal" id="t6">
+      <div class="fig"><canvas data-fig="mode" width="640" height="560" aria-label="Vibration mode shape of the plate"></canvas><div class="tip"></div><div class="chips" data-for="mode"><button aria-pressed="true" data-k="1">Mode 1 · 1,118 Hz</button><button aria-pressed="false" data-k="2">Mode 2 · 1,788 Hz</button><button aria-pressed="false" data-k="3">Mode 3 · 1,862 Hz</button></div></div>
+      <div><span class="no">TEST 06 · VIBRATION</span><h2>Will it shake itself loose?</h2>
+        <h3>What we tested</h3><p>Every part has natural frequencies where it likes to vibrate. If the wheel spun at one of them, the plate would shake harder and harder. We found the plate's first six, with the bolts fixed. Orange and teal show parts moving opposite ways.</p>
+        <div class="kpi"><div><b>1,118 Hz</b><span>lowest natural frequency</span></div><div><b>18.9 Hz</b><span>wheel at full speed</span></div></div>
+        <h3>What it means</h3><p>The lowest natural frequency is 59 times higher than the fastest the wheel ever turns, so the wheel's rotation cannot set the plate vibrating.</p>
+        <span class="verdict">Pass</span></div>
+    </article>
+
+    <article class="test reveal" id="t7">
+      <div class="fig"><canvas data-fig="ring" width="640" height="500" aria-label="Line chart of hoop stress across the rotor ring at three speeds"></canvas><div class="tip"></div></div>
+      <div><span class="no">TEST 07 · SPIN</span><h2>Can the rotor ring take the speed?</h2>
+        <h3>What we tested</h3><p>A spinning ring is pulled outward. We worked out the stress around the steel rotor ring (inner radius 152.5 mm, outer 180 mm) at our prespin speed, at full wheel speed, and at twice full speed as a safety check.</p>
+        <div class="kpi"><div><b>3.4 MPa</b><span>at full speed, 1,133 rpm</span></div><div><b>13.6 MPa</b><span>at twice full speed</span></div></div>
+        <h3>What it means</h3><p>Even at twice the wheel's top speed the ring uses about 5% of the steel's 250 MPa yield strength. Spinning is not what limits our design.</p>
+        <span class="verdict">Pass</span></div>
+    </article>
+
+    <article class="test flip reveal" id="t8">
+      <div class="fig"><canvas data-fig="heat" width="640" height="500" aria-label="Line chart of brake, hub and stator temperature after touchdown"></canvas><div class="tip"></div></div>
+      <div><span class="no">TEST 08 · HEAT</span><h2>Does the motor get too hot?</h2>
+        <h3>What we tested</h3><p>Two heat sources. The motor warms itself during its 36-second spin-up (7.8 kJ of losses). After landing, the brakes reach about 250 °C and their heat creeps through the wheel hub into the kit. We followed the temperatures for three hours.</p>
+        <div class="kpi"><div><b>38.7 °C</b><span>stator peak, bolted straight on</span></div><div><b>19.1 °C</b><span>with an insulating spacer</span></div></div>
+        <h3>What it means</h3><p>Brake heat, not the motor, is what warms the kit. It stays far below the 150 °C limit of the magnets. An insulating spacer between plate and hub keeps the stator almost at air temperature. These values are estimates that our rig test should check.</p>
+        <span class="verdict">Pass, add a spacer</span></div>
+    </article>
+
+    <article class="test reveal" id="t9">
+      <div class="fig"><canvas data-fig="tyre" width="640" height="460" aria-label="Line chart of temperature rise against depth into the tyre tread"></canvas><div class="tip"></div></div>
+      <div><span class="no">TEST 09 · TYRE</span><h2>Why tyres smoke today</h2>
+        <h3>What we tested</h3><p>The friction heat from our touchdown simulator (174 kJ today, 43 kJ with SpinTouch), with 28.5% of it going into the rubber. We worked out how hot the tread gets, and how deep, in the split second each bit of tread spends sliding on the runway.</p>
+        <div class="kpi"><div><b>694 K</b><span>surface heating today</span></div><div><b>300 K</b><span>with SpinTouch</span></div></div>
+        <h3>What it means</h3><p>Today the top 0.06 mm of the tread heats far past the point where rubber breaks down. That layer is the smoke and the black mark on the runway. SpinTouch cuts the heating by more than half. The figures are a first estimate: published tests of a pre-spun Boeing 747 wheel showed a similar drop, from 307 °C to 193 °C.</p>
+        <span class="verdict">The reason SpinTouch exists</span></div>
+    </article>
+
+    <article class="test flip reveal" id="t10">
+      <div class="fig"><canvas data-fig="sweep" width="640" height="560" aria-label="Charts of highest stress and plate mass against plate thickness"></canvas><div class="tip"></div></div>
+      <div><span class="no">TEST 10 · DESIGN</span><h2>How thin can the plate be?</h2>
+        <h3>What we tested</h3><p>We ran the full stress test again with the plate 4, 5, 6, 8, 10 and 12 mm thick, to find the lightest plate that still keeps a safety factor of 3. That leaves extra margin for metal fatigue over many landings.</p>
+        <div class="kpi" id="sweepBig"></div>
+        <h3>What it means</h3><p id="sweepSay"></p>
+        <span class="verdict">Design change</span></div>
+    </article>
+
+    <div class="limits reveal">
+      <h2>What these tests do not cover yet</h2>
+      <ul>
+        <li>The plate is our concept design, not a certified part. The other parts were checked with simpler hand formulas.</li>
+        <li>Bolts are treated as perfectly rigid, so stress right at the holes may be a little higher in reality.</li>
+        <li>The heat and tyre tests use estimated values for how well heat flows. Our treadmill test rig will measure them.</li>
+        <li>Metal fatigue over thousands of landings needs its own study. The large safety factors are a good start.</li>
+      </ul>
+    </div>
+
+    <div class="limits reveal" id="source" style="background:#f3efe6;color:#1d3233">
+      <h2 style="color:#0d2526">Check our work: the source code</h2>
+      <p style="line-height:1.6;margin:0 0 12px">Every number on this page comes from scripts we wrote with free, open-source tools: gmsh to build the 3D plate, scikit-fem to solve it, and SciPy for the heat and vibration maths. You can download them, run them on any laptop, and see if you get the same results.</p>
+      <p style="margin:0"><a class="btn" href="https://github.com/SpinTouch-SkyLume/SpinTouch-SkyLume.github.io/tree/main/simulations" target="_blank" rel="noopener">View the simulation code on GitHub</a></p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>SpinTouch is a student concept by Team SkyLume for the Conrad Challenge. Not a certified aircraft product. All images of the device and aircraft are 3D renders of our concept design.</p>
+    <p>&copy; 2027 Team SkyLume</p>
+  </footer>
+
+  <script src="tests-data.js"></script>
+  <script src="tests.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script type="module" src="ambient.js"></script>
+  <script src="motion.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
