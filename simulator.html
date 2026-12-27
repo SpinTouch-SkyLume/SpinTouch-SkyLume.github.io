@@ -479,7 +479,10 @@ function icon() { $('go').innerHTML = playing ? '<svg viewBox="0 0 20 20" fill="
 let heroVisible = true; new IntersectionObserver(e => heroVisible = e[0].isIntersecting).observe($('hero'));
 
 function boot() { stage = window.Stage; document.documentElement.classList.add('ready'); stage.set({ works: SC.find(s => s.id === st.sc).work, prespin: st.pre, mag: st.mag, cam: st.cam, wet: st.surface === 'wet' }); restart(); }
-addEventListener('stage-lost', () => { stage = null; $('wait').innerHTML = 'The 3D view was paused by your browser. <button class="chip" onclick="location.reload()">Restart 3D view</button>'; document.documentElement.classList.remove('ready'); });
+addEventListener('stage-lost', () => { stage = null; $('wait').innerHTML = 'Reconnecting the 3D view… <button class="chip" onclick="location.reload()">Restart 3D view</button>'; document.documentElement.classList.remove('ready');
+  const back = () => { if (document.visibilityState === 'visible') setTimeout(() => { if (stage) return; let prev = 0; try { prev = +sessionStorage.getItem('st-reload') || 0; sessionStorage.setItem('st-reload', Date.now()); } catch (e) {} if (Date.now() - prev > 60000) location.reload(); }, 2500); };   // if the GPU never hands the view back, reload by itself (at most once a minute)
+  document.addEventListener('visibilitychange', back, { once: true }); back(); });
+addEventListener('stage-restored', () => { stage = window.Stage; stage.reset(); document.documentElement.classList.add('ready'); $('wait').textContent = ''; });
 params(); update(); startLoop();
 if (window.Stage) boot(); else { addEventListener('stage-ready', boot, { once: true }); setTimeout(() => { if (!stage) $('wait').textContent = 'The 3D view needs WebGL. Every result below still works.'; }, 20000); }
 
