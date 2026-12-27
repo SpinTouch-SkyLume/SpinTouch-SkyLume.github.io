@@ -79,7 +79,9 @@
   // safety net: if a trigger was missed (late-loading media, very fast scrolling), anything on screen still appears
   let rf = 0; document.querySelectorAll('img, video').forEach(m => ['load', 'loadedmetadata', 'error'].forEach(ev => m.addEventListener(ev, () => { clearTimeout(rf); rf = setTimeout(() => ST.refresh(), 200); }, { once: true })));
   const onScreen = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight * .95 && r.bottom > 0; };
-  setInterval(() => { ST.getAll().forEach(t => { const a = t.animation; if (a && !t.vars.scrub && !t.vars.pin && a.progress() === 0 && !a.isActive() && t.trigger && onScreen(t.trigger)) a.play(); });
+  const seen = new WeakMap();
+  setInterval(() => { const now = performance.now(); ST.getAll().forEach(t => { const a = t.animation; if (!a || t.vars.scrub || t.vars.pin || !t.trigger || a.progress() === 1 || !onScreen(t.trigger)) return;
+      if (!seen.has(a)) seen.set(a, now); if (!a.isActive()) a.play(); if (now - seen.get(a) > 1600) a.progress(1); });   // never leave something on screen half-faded
     document.querySelectorAll('.shutter:not(.open)').forEach(m => { if (onScreen(m)) m.classList.add('open'); }); }, 700);
 
   /* cursor + magnetic buttons */
