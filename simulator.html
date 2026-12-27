@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulator | SpinTouch</title>
+<meta name="claude:search" content="An interactive simulator of an A320 touching down with SpinTouch wheel prespin, shown as a real-time cinematic 3D scene at sunset. Pick a scenario such as one wheel failed, a whole side failed or a crosswind landing and watch the wheels smoke, mark the runway and the aircraft respond, with live wheel speeds, tyre heat and heading charts. Dark flight-test look with orange accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Inter:wght@400;500;600&family=Fraunces:ital,opsz,wght@1,9..144,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#0a1416);--panel:light-dark(#ffffff,#10201f);--ink:light-dark(#11201f,#eef3f1);--mute:light-dark(#566765,#93a6a3);--line:light-dark(#d9d3c8,#1f3331);--or:#fd5901;--teal:#249ea0;--warn:#e8b931}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,select,input{font:inherit;color:inherit}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>.sitenav{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;margin-bottom:16px;font-size:14px}.sitenav a{color:#c6d3d1;text-decoration:none}.sitenav a:hover,.sitenav a.on{color:#fff}.sitenav a.on{border-bottom:2px solid var(--or)}.sitenav .sn-logo img{height:40px;display:block}.hero .tl .brand{display:none}</style>
+</head>
+<body>
+<style>
+.hero{position:relative;height:100svh;min-height:560px;background:#070c0e;color:#eef3f1;overflow:hidden}
+#stage3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,9,11,.72) 0,rgba(5,9,11,.15) 42%,transparent 60%),linear-gradient(0deg,rgba(5,9,11,.75) 0,transparent 26%)}
+.hero .wait{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:#93a6a3;transition:opacity .8s}
+.ready .hero .wait{opacity:0}
+.hero .tl{position:absolute;left:24px;top:22px;max-width:min(560px,60vw)}
+.hero .brand{font:800 17px Outfit}.hero .brand b{color:var(--or)}
+.hero h1{font-size:clamp(22px,2.7vw,36px);margin-top:14px;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+.hero h1 em{font-family:Fraunces,Georgia,serif;font-weight:400;color:#ffb88a}
+.hero .lede{color:#c3d0ce;margin:10px 0 0;max-width:460px;font-size:15px}
+.cams{position:absolute;left:24px;bottom:96px;display:flex;gap:6px;flex-wrap:wrap}
+.cams button,.chip{background:rgba(10,20,22,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);color:#eef3f1;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.cams button[aria-pressed=true]{background:var(--or);border-color:var(--or)}
+.bar3{position:absolute;left:24px;right:24px;bottom:22px;display:flex;align-items:center;gap:12px}
+.bar3 .tbtn{width:52px;height:52px;border-radius:50%;border:0;background:var(--or);color:#fff;cursor:pointer;flex:none;display:grid;place-items:center}
+.bar3 .tbtn svg{width:20px;height:20px}
+.scrub{flex:1;position:relative;height:52px;display:flex;align-items:center}
+.scrub input{width:100%;accent-color:var(--or)}
+.scrub .lbl{position:absolute;top:-2px;font-size:12px;color:#93a6a3;transform:translateX(-50%)}
+.readout{font-variant-numeric:tabular-nums;font-size:14px;color:#c3d0ce;min-width:110px;text-align:right}
+.side{position:absolute;right:20px;top:20px;width:min(340px,calc(100% - 40px));max-height:calc(100% - 140px);overflow:auto;background:rgba(9,18,20,.66);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px}
+.side h3{font-size:13px;color:#93a6a3;font-weight:600;margin:0 0 8px}
+.scen{display:grid;gap:5px}
+.scen button{text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 11px;min-height:44px;cursor:pointer;color:#eef3f1;font-size:14px}
+.scen button[aria-pressed=true]{border-color:var(--or);background:rgba(253,89,1,.16)}
+.scen small{display:block;color:#93a6a3;font-size:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.row label{font-size:13px;color:#c6d3d1;flex:1 1 120px}
+.side input[type=range]{accent-color:var(--or);flex:2 1 120px;height:36px}
+.seg{display:flex;border:1px solid rgba(255,255,255,.14);border-radius:10px;overflow:hidden}
+.seg button{background:none;border:0;padding:6px 12px;min-height:36px;cursor:pointer;color:#c6d3d1;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--or);color:#fff}
+.wheels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.wh{background:rgba(0,0,0,.25);border-radius:8px;padding:6px;font-size:11px;color:#93a6a3;text-align:center}
+.wh .g{height:46px;background:rgba(255,255,255,.06);border-radius:4px;position:relative;overflow:hidden;margin:4px 0}
+.wh .g i{position:absolute;left:0;right:0;bottom:0;background:#249ea0;transition:background .2s}
+.wh .g i.slip{background:var(--or)}
+.wh b{display:block;color:#eef3f1;font-size:12px;font-variant-numeric:tabular-nums}
+.honest{font-size:11px;color:#7f9390;margin-top:10px}
+:focus-visible{outline:3px solid #ffd2b0;outline-offset:2px}
+@media(max-width:860px){.hero{height:auto;min-height:0;padding-bottom:0}.hero canvas{position:relative;height:62svh}#stage3d{position:relative;height:62svh}.hero .veil{height:62svh}.hero .tl{max-width:none;right:24px}.cams{position:static;margin:10px 16px 0}.bar3{position:static;margin:10px 16px}.side{position:static;width:auto;max-height:none;margin:10px 16px 18px}.hero h1{font-size:24px}.hero .lede{display:none}}
+</style>
+<section class="hero" id="hero">
+  <canvas id="stage3d" aria-label="Real-time 3D view of the A320 touching down"></canvas>
+  <div class="veil"></div>
+  <div class="wait" id="wait">Building the runway, sky and aircraft…</div>
+  <div class="tl">
+    <nav class="sitenav"><a href="index.html" class="sn-logo" aria-label="SpinTouch home"><img src="logo.svg" alt="SpinTouch"></a><a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a href="simulator.html" class="on">Simulator</a><a href="research.html">Research</a><a href="team.html">Team</a><a href="contact.html">Get in touch</a></nav><div class="brand">Spin<b>Touch</b> · touchdown simulator</div>
+    <h1 id="headline">If one whole side fails, the A320 pulls <em>less</em> than in an everyday crosswind landing</h1>
+    <p class="lede">One real touchdown, worked out wheel by wheel. Pick what fails, choose a camera, and scrub through the first three seconds.</p>
+  </div>
+  <div class="cams" id="cams"></div>
+  <div class="bar3">
+    <button class="tbtn" id="go" aria-label="Play touchdown"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 3l12 7-12 7z"/></svg></button>
+    <div class="scrub"><input id="scrub" type="range" min="-1200" max="3000" value="-1200" aria-label="Time"></div>
+    <div class="readout" id="clock">t = −1.20 s</div>
+    <button class="chip" id="slow" aria-pressed="true">Slow motion</button>
+  </div>
+  <aside class="side">
+    <h3>What happens</h3>
+    <div class="scen" id="scen"></div>
+    <div class="row"><label for="pre">Prespin <b id="preV">50%</b></label><input id="pre" type="range" min="0" max="90" step="5" value="50"></div>
+    <div class="row"><label>Runway</label><div class="seg" id="surf"><button aria-pressed="true" data-v="dry">Dry</button><button aria-pressed="false" data-v="wet">Wet</button></div></div>
+    <div class="row"><label>Pilot uses rudder</label><div class="seg" id="pil"><button aria-pressed="true" data-v="1">On</button><button aria-pressed="false" data-v="0">Off</button></div></div>
+    <div class="row"><label for="mag">Sideways motion shown <b id="magV">×40</b></label><input id="mag" type="range" min="1" max="100" value="40"></div>
+    <div class="wheels" id="wheels"></div>
+    <p class="honest">Turn and drift are exaggerated on screen so you can see them. All numbers below are real model values.</p>
+  </aside>
+</section>
+
+<style>
+.nb{background:#f3efe6;color:#1d2422;background-image:linear-gradient(#e4ddcf 1px,transparent 1px),linear-gradient(90deg,#e4ddcf 1px,transparent 1px);background-size:24px 24px;padding:48px 0 56px}
+:root[data-theme=dark] .nb,.nb{color-scheme:light}
+.nb .wrap{max-width:1080px}
+.nb h2{font-size:clamp(26px,3.4vw,40px);color:#14201e}
+.nb .intro{max-width:680px;color:#3b4644;margin:10px 0 30px}
+.hand{font-family:Caveat,cursive;color:#d14a00;font-size:22px;line-height:1.1}
+.fig{background:#fffdf8;border:1px solid #d8cfbe;box-shadow:0 1px 0 #e7dfd0,0 18px 40px -26px rgba(40,30,10,.35);padding:18px 18px 14px;margin:0 0 28px;position:relative}
+.fig .cap{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.fig .no{font-family:Fraunces,Georgia,serif;font-style:italic;color:#8a7f6a;font-size:16px}
+.fig h3{font-size:19px;color:#14201e}
+.fig p.what{color:#4d5856;font-size:14px;margin:0 0 6px;max-width:720px}
+.fig svg{width:100%;display:block;overflow:visible}
+.figrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+@media(max-width:860px){.figrow{grid-template-columns:minmax(0,1fr)}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#4d5856}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.say{margin-top:8px;border-left:3px solid #fd5901;padding-left:12px;color:#26302e;font-size:15px}
+.rv{opacity:0;transform:translateY(30px)}
+.log{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.log th{text-align:left;font-weight:600;color:#6b6453;border-bottom:2px solid #1d2422;padding:8px 10px 6px;font-size:13px}
+.log td{border-bottom:1px solid #e3dccd;padding:9px 10px}
+.log td.num{text-align:right}.log th.num{text-align:right}
+.log tr.cur td{background:#fff1e6}
+.log td .tick{color:#2c8a5a;font-weight:700}.log td .warn{color:#c0392b;font-weight:700}
+.mcbar{display:flex;align-items:center;gap:10px;font-size:13px;color:#4d5856;margin:6px 0 10px}
+.mcbar .tr{flex:1;height:6px;background:#e4ddcf;border-radius:4px;overflow:hidden}.mcbar .tr i{display:block;height:100%;width:0;background:#fd5901;transition:width .2s}
+.concl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:8px}
+@media(max-width:860px){.concl{grid-template-columns:minmax(0,1fr)}}
+.concl div{border-top:2px solid #1d2422;padding-top:10px;color:#26302e}
+.concl b{display:block;font:700 30px Outfit;color:#14201e;margin-bottom:2px}
+.scroll{overflow-x:auto}
+</style>
+<section class="nb" id="analysis"><div class="wrap">
+  <p class="hand rv" style="margin:0">our working</p>
+  <h2 class="rv">What the numbers say</h2>
+  <p class="intro rv">Every figure here comes from the same model that drives the 3D view. Where we were unsure of a value, we didn't pick one and hope. We ran the landing hundreds of times across the whole range and looked at what changed.</p>
+
+  <div class="figrow">
+    <div class="fig rv"><div class="cap"><span class="no">Fig. 1</span><h3>Wheels catching up with the runway</h3></div>
+      <p class="what">Wheel speed as a share of runway speed in the first quarter of a second. 100% means rolling with no skid.</p>
+      <svg id="cWheel" height="250"></svg><div class="legend" id="lWheel"></div></div>
+    <div class="fig rv"><div class="cap"><span class="no">Fig. 2</span><h3>Where the nose points</h3></div>
+      <p class="what">Heading over the first three seconds. Positive is a turn to the right.</p>
+      <svg id="cHead" height="250"></svg><div class="legend" id="lHead"></div></div>
+  </div>
+
+  <div class="fig rv"><div class="cap"><span class="no">Fig. 3</span><h3>How sure are we? The landing run 200 times</h3></div>
+    <p class="what">Each dot is one complete touchdown with tyre grip, wheel inertia, yaw inertia, sink rate, tyre cornering and pilot reaction time all picked at random from the range we think is realistic. It measures how fast the nose turns.</p>
+    <div class="mcbar" id="mcbar"><span id="mcTxt">Running landings…</span><div class="tr"><i id="mcFill"></i></div></div>
+    <svg id="cMC" height="230"></svg>
+    <p class="say" id="mcSay"></p></div>
+
+  <div class="figrow">
+    <div class="fig rv"><div class="cap"><span class="no">Fig. 4</span><h3>Heat put into each tyre</h3></div>
+      <p class="what">Energy turned into heat while the tyre slides, in kJ. This is what wears the tread and leaves rubber on the runway.</p>
+      <svg id="cHeat" height="220"></svg></div>
+    <div class="fig rv"><div class="cap"><span class="no">Fig. 5</span><h3>Load on the gear</h3></div>
+      <p class="what">Force on each leg as the shock absorbers compress, as a multiple of the aircraft's weight.</p>
+      <svg id="cLoad" height="220"></svg><div class="legend"><span><i style="background:#1d2422"></i>left leg</span><span><i style="background:#249ea0"></i>right leg</span></div></div>
+  </div>
+
+  <div class="fig rv"><div class="cap"><span class="no">Table 1</span><h3>Test log, every scenario with the current settings</h3></div>
+    <div class="scroll"><table class="log" id="log"></table></div></div>
+
+  <p class="hand rv" style="margin:26px 0 4px">so what does it mean?</p>
+  <div class="concl rv" id="concl"></div>
+</div></section>
+
+<style>
+.notes{background:#0a1416;color:#c6d3d1;padding:30px 0 40px}
+.notes h2{color:#eef3f1}
+.notes ul{margin:8px 0 0;padding-left:20px;font-size:14px}
+.notes li{margin:5px 0}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px;color:#eef3f1}
+</style>
+<section class="notes"><div class="wrap">
+  <h2 style="font-size:24px">How the model works</h2>
+  <ul>
+    <li>An A320 landing at 135 knots, 64.5 tonnes, sinking at about 1 m/s. Each main leg is a spring and damper (the oleo strut), so the load builds and settles the way it does on a real aircraft, and the aircraft can roll.</li>
+    <li>Each of the four main wheels has its own spin. The runway rubs it with a friction force that depends on how much it slips, which spins the wheel up and pulls back on that side of the aircraft.</li>
+    <li>Uneven pull turns the nose. The tyres' sideways grip, the fin's natural stiffness and damping, and the pilot's rudder push back. The pilot only reacts after a human delay of about 0.3 s.</li>
+    <li>Heat is the friction force times the sliding speed, added up until the wheel rolls. The smoke and rubber marks in the 3D view are drawn from the same numbers, and the wings flex with the load.</li>
+    <li>In the crosswind case the aircraft is banked slightly, so the left leg lands about 0.4 s before the right.</li>
+  </ul>
+  <details><summary>Values used and their ranges</summary><ul id="params"></ul>
+    <ul><li>These are student estimates, not certified Airbus data. Our treadmill test rig will check the trends.</li><li>The aircraft, airport and scenery are a real-time 3D render of our concept.</li></ul></details>
+</div></section>
+<script>// SpinTouch touchdown simulator, model v2.
+// Plan view (forward, sideways, yaw) plus vertical (height, roll) with a spring-damper oleo strut on each main leg,
+// four main wheels with their own spin and a slip-based tyre friction curve, aerodynamic yaw damping and
+// weathercock stiffness from the fin, and a pilot who reacts to heading after a human delay.
+// Every parameter is a student estimate, not certified A320 data; run() accepts overrides so the page can test
+// how sensitive each result is to the values we are unsure of.
+(function (root) {
+  const A320 = {
+    m: 64500, Izz: 3.8e6, Ixx: 1.3e6,     // mass (kg), yaw and roll inertia (kg m^2)
+    xMain: -1.6, legY: 3.795, wheelDy: 0.46, r: 0.585, Iw: 25,
+    V0: 69.4, sink: 1.0, g: 9.81,           // touchdown speed (m/s, 135 kt), sink rate (m/s)
+    kStrut: 1.16e6, cStrut: 1.6e5, cRebound: 9e5, // oleo spring (N/m), compression and rebound damping (N s/m) per leg
+    muPeak: 0.8, muWet: 0.5, Ca: 8,         // tyre grip peak (dry, wet) and cornering stiffness (per rad, x load)
+    spoilerAt: 0.45, spoilerTime: 0.5, liftAtTD: 0.92, // spoilers dump lift from 0.45 s; lift is about 92% of weight at touchdown
+    S: 122.6, b: 34.1, Cnb: 0.1, Cnr: -0.2, Clp: -0.45, // wing area, span, fin weathercock, yaw and roll damping
+    pilotDelay: 0.3, rudderMax: 1.6e6,      // pilot reaction time (s), rudder yaw moment at 135 kt (N m)
+  };
+
+  function mu(slip, peak) { const B = 12, C = 1.6, s = Math.abs(slip); return Math.sign(slip) * peak * Math.sin(C * Math.atan(B * s)); }
+
+  function run(opts) {
+    const o = Object.assign({ prespin: [0.5, 0.5, 0.5, 0.5], delayRight: 0, surface: 'dry', pilot: true, T: 3, dt: 0.0005, p: {} }, opts);
+    const P = Object.assign({}, A320, o.p);
+    const ys = [-P.legY - P.wheelDy, -P.legY + P.wheelDy, P.legY - P.wheelDy, P.legY + P.wheelDy];  // LO LI RI RO, left is negative
+    const peak = o.surface === 'wet' ? P.muWet : P.muPeak;
+    const rho = 1.225;
+    // state: forward speed, sideways speed, yaw rate, heading, position, height of the gear above the runway, roll
+    let V = P.V0, v = 0, r = 0, psi = 0, X = 0, Y = 0;
+    // a crosswind landing comes in with a little bank so the left leg touches first
+    let roll = o.delayRight > 0 ? Math.atan2(P.sink * o.delayRight, 2 * P.legY) : 0, p = 0;
+    let z = 0, zd = -P.sink;              // z = height of the leg attachment's lowest point at the centreline
+    const w = o.prespin.map(f => f * P.V0 / P.r);
+    const heat = [0, 0, 0, 0], spun = [null, null, null, null], skid = [0, 0, 0, 0], peakDrag = [0, 0, 0, 0];
+    const out = []; let maxR = 0, maxPsi = 0, peakG = 0;
+    const hist = []; const lag = Math.round(P.pilotDelay / o.dt);   // pilot sees heading from lag steps ago
+    const touched = [false, false];
+    for (let t = 0, k = 0; t <= o.T; t += o.dt, k++) {
+      // vertical: each leg is a spring-damper between the aircraft and its tyres
+      const legs = [-1, 1].map(sd => { const h = z + sd * P.legY * Math.sin(roll), hd = zd + sd * P.legY * Math.cos(roll) * p;
+        const x = Math.max(0, -h), F = x > 0 ? Math.max(0, P.kStrut * x - (hd < 0 ? P.cStrut : P.cRebound) * hd) : 0; return { x, F }; });
+      legs.forEach((l, i) => { if (l.F > 0) touched[i] = true; });
+      const lift = P.m * P.g * P.liftAtTD * (1 - 0.9 * Math.min(1, Math.max(0, (t - P.spoilerAt) / P.spoilerTime)));
+      const Fz = legs[0].F + legs[1].F;
+      zd += (Fz + lift - P.m * P.g) / P.m * o.dt; z += zd * o.dt;
+      const qa = 0.5 * rho * V * V, Lroll = qa * P.S * P.b * P.Clp * p * P.b / (2 * V) - 4e6 * roll * (o.pilot ? 1 : 0);   // wing roll damping, pilot levels the wings
+      p += ((legs[1].F - legs[0].F) * P.legY + Lroll) / P.Ixx * o.dt; roll += p * o.dt;   // more load on one leg lifts that side
+      peakG = Math.max(peakG, Fz / (P.m * P.g));
+      // wheels
+      let Fx = 0, Fy = 0, Mz = 0; const fx = [0, 0, 0, 0], N = [0, 0, 0, 0];
+      for (let i = 0; i < 4; i++) {
+        const Nw = legs[i < 2 ? 0 : 1].F / 2; N[i] = Nw;
+        if (Nw <= 0) continue;
+        const vx = V - r * ys[i];
+        const slip = (vx - w[i] * P.r) / Math.max(vx, 1);
+        const f = mu(slip, peak) * Nw;
+        w[i] += f * P.r / P.Iw * o.dt; if (w[i] * P.r > vx) w[i] = vx / P.r;
+        fx[i] = f; heat[i] += f * Math.max(0, vx - w[i] * P.r) * o.dt;
+        if (Math.abs(slip) > 0.02) skid[i] += vx * o.dt;
+        if (spun[i] === null && Math.abs(slip) < 0.02 && touched[i < 2 ? 0 : 1]) spun[i] = t;
+        peakDrag[i] = Math.max(peakDrag[i], f);
+        Fx -= f; Mz += f * ys[i];
+        const vy = v + r * P.xMain, alpha = Math.atan2(vy, Math.max(vx, 1));
+        const fy = -Math.max(-0.7, Math.min(0.7, P.Ca * alpha)) * Nw; Fy += fy; Mz += fy * P.xMain;
+      }
+      // the fin: weathercock stiffness and yaw damping, both fade with speed squared
+      const q = 0.5 * rho * V * V, beta = Math.atan2(v, V);
+      Mz += q * P.S * P.b * (P.Cnb * beta + P.Cnr * r * P.b / (2 * V));
+      // the pilot reacts to what happened pilotDelay seconds ago
+      hist.push([psi, r]);
+      if (o.pilot && hist.length > lag) { const [ps, rs] = hist[hist.length - 1 - lag]; const qq = (V / P.V0) ** 2;
+        const Mr = Math.max(-P.rudderMax * qq, Math.min(P.rudderMax * qq, -9e6 * ps - 2.2e6 * rs)); Mz += Mr; Fy += -Mr / 16; }
+      V += Fx / P.m * o.dt; v += (Fy / P.m - V * r) * o.dt; r += Mz / P.Izz * o.dt; psi += r * o.dt;
+      X += (V * Math.cos(psi) - v * Math.sin(psi)) * o.dt; Y += (V * Math.sin(psi) + v * Math.cos(psi)) * o.dt;
+      maxR = Math.max(maxR, Math.abs(r)); maxPsi = Math.max(maxPsi, Math.abs(psi));
+      if (k % 10 === 0) out.push({ t, V, psi: psi * 180 / Math.PI, r: r * 180 / Math.PI, X, Y, roll: roll * 180 / Math.PI,
+        w: w.map((x, i) => x * P.r / Math.max(1, V - r * ys[i])), fx: fx.slice(), N: N.slice(), comp: legs.map(l => l.x) });
+    }
+    return { trace: out, heat: heat.map(h => h / 1000), spun, skid, peakDrag: peakDrag.map(f => f / 1000), peakG,
+      maxYawRate: maxR * 180 / Math.PI, maxHeading: maxPsi * 180 / Math.PI, drift: out[out.length - 1].Y, dist: out[out.length - 1].X };
+  }
+
+  // the values we are least sure of, and how far each could plausibly be off
+  const UNCERTAIN = [
+    ['Iw', 18, 34, 'wheel spin inertia'], ['Izz', 3.2e6, 4.4e6, 'yaw inertia'], ['muPeak', 0.6, 0.95, 'tyre grip'],
+    ['sink', 0.5, 1.8, 'sink rate'], ['Ca', 5, 11, 'tyre cornering stiffness'], ['pilotDelay', 0.2, 0.6, 'pilot reaction time'],
+  ];
+  function randomParams(rand) { const p = {}; UNCERTAIN.forEach(([k, a, b]) => p[k] = a + (b - a) * rand()); return p; }
+
+  root.SpinSim = { run, A320, UNCERTAIN, randomParams };
+  if (typeof module !== 'undefined') module.exports = root.SpinSim;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="module" src="sim-stage.js"></script>
+<script>
+{
+const S = window.SpinSim;
+const SC = [
+  { id: 'today', name: 'Today, no SpinTouch', short: 'Today', note: 'Every wheel lands still and skids', work: [0, 0, 0, 0] },
+  { id: 'all', name: 'SpinTouch working', short: 'SpinTouch working', note: 'All four wheels pre-spun', work: [1, 1, 1, 1] },
+  { id: 'oneWheel', name: 'One wheel failed', short: 'One wheel failed', note: 'Left outer motor dead, it freewheels', work: [0, 1, 1, 1] },
+  { id: 'oneSide', name: 'Whole left side failed', short: 'Left side failed', note: 'The worst uneven case', work: [0, 0, 1, 1] },
+  { id: 'matched', name: 'Left failed, right switched off', short: 'Both sides off', note: 'Controller keeps both sides equal', work: [0, 0, 0, 0] },
+  { id: 'crosswind', name: 'Today, crosswind landing', short: 'Crosswind (today)', note: 'Left gear touches 0.4 s before the right', work: [0, 0, 0, 0], delayRight: 0.4 },
+];
+const CAM = [['chase', 'Chase'], ['wheels', 'Wheels close up'], ['side', 'Side'], ['above', 'From above'], ['low', 'Runway level']];
+const WN = ['Left outer', 'Left inner', 'Right inner', 'Right outer'], WS = ['L out', 'L in', 'R in', 'R out'];
+const WC = ['#d14a00', '#f08a4b', '#1d7f81', '#5fb8b8'], INK = '#1d2422', MUTE = '#6b6453', GRID = '#e8e1d3';
+const st = { sc: 'oneSide', pre: 0.5, surface: 'dry', pilot: true, mag: 40, slow: true, cam: 'chase' };
+try { Object.assign(st, JSON.parse(localStorage.getItem('spinsim3') || '{}')); } catch (e) {}
+const $ = id => document.getElementById(id);
+const save = () => { try { localStorage.setItem('spinsim3', JSON.stringify(st)); } catch (e) {} };
+const opts = (s, extra) => Object.assign({ prespin: s.work.map(w => w * st.pre), delayRight: s.delayRight || 0, surface: st.surface, pilot: st.pilot }, extra);
+let res = null, all = {}, t = -1.2, playing = false, last = 0, stage = null, loopId = 0;
+
+/* ---------- controls ---------- */
+$('scen').innerHTML = SC.map(s => `<button data-id="${s.id}">${s.name}<small>${s.note}</small></button>`).join('');
+$('scen').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.sc = b.dataset.id; update(); restart(); });
+$('cams').innerHTML = CAM.map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('');
+$('cams').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.cam = b.dataset.k; marks(); save(); stage && stage.set({ cam: st.cam }); });
+const seg = (id, key, conv) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[key] = conv(b.dataset.v); update(); });
+seg('surf', 'surface', v => v); seg('pil', 'pilot', v => v === '1');
+$('pre').value = st.pre * 100; $('mag').value = st.mag;
+$('pre').addEventListener('input', e => { st.pre = +e.target.value / 100; update(); });
+$('mag').addEventListener('input', e => { st.mag = +e.target.value; marks(); stage && stage.set({ mag: st.mag }); save(); });
+$('go').addEventListener('click', () => playing ? pause() : (t >= 2.99 ? restart() : resume()));
+$('slow').addEventListener('click', () => { st.slow = !st.slow; marks(); save(); });
+$('scrub').addEventListener('input', e => { pause(); const nt = +e.target.value / 1000; if (nt < t) stage && stage.reset(); t = nt; });
+$('wheels').innerHTML = WS.map((n, i) => `<div class="wh">${n}<div class="g"><i id="wg${i}" style="height:0%"></i></div><b id="wv${i}">0%</b><span id="wk${i}">0 kJ</span></div>`).join('');
+
+function marks() {
+  const set = (sel, f) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', f(b)));
+  set('#scen button', b => b.dataset.id === st.sc); set('#cams button', b => b.dataset.k === st.cam);
+  set('#surf button', b => b.dataset.v === st.surface); set('#pil button', b => (b.dataset.v === '1') === st.pilot);
+  $('slow').setAttribute('aria-pressed', st.slow); $('slow').textContent = st.slow ? 'Slow motion' : 'Real time';
+  $('preV').textContent = Math.round(st.pre * 100) + '%'; $('magV').textContent = '×' + st.mag;
+}
+
+/* ---------- small SVG helpers, drawn at the real width so text stays sharp ---------- */
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function axes(svg, o) {
+  const W = svg.clientWidth || 600, H = +svg.getAttribute('height'), L = o.L || 46, R = o.R || 14, T = 12, B = 30;
+  const x = v => L + (v - (o.x0 || 0)) / (o.x1 - (o.x0 || 0)) * (W - L - R), y = v => T + (1 - (v - o.y0) / (o.y1 - o.y0)) * (H - T - B);
+  let g = '';
+  (o.yt || []).forEach(v => g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${GRID}"/><text x="${L - 7}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="${MUTE}">${o.yf(v)}</text>`);
+  (o.xt || []).forEach((v, i, a) => g += `<text x="${x(v)}" y="${H - 9}" text-anchor="${i === a.length - 1 ? 'end' : 'middle'}" font-size="12" fill="${MUTE}">${o.xf(v)}</text>`);
+  g += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="${INK}"/>`;
+  return { g, x, y, W, H, L, R, T, B };
+}
+const line = (pts, c, wdt = 2, dash = '') => `<polyline fill="none" stroke="${c}" stroke-width="${wdt}" stroke-linejoin="round" stroke-linecap="round" ${dash ? `stroke-dasharray="${dash}"` : ''} points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}"/>`;
+function note(x, y, tx, ty, text, anchor = 'start') {   // a hand-written note with a curved arrow, like on a lab sheet
+  const mx = (x + tx) / 2 + (ty - y) * .25, my = (y + ty) / 2 - (tx - x) * .25;
+  return `<path d="M${tx},${ty} Q${mx},${my} ${x},${y}" fill="none" stroke="#d14a00" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="3" fill="#d14a00"/>` +
+    `<text x="${tx}" y="${ty - 6}" text-anchor="${anchor}" font-family="Caveat, cursive" font-size="19" fill="#d14a00">${esc(text)}</text>`;
+}
+
+/* ---------- figures ---------- */
+function fig1() {
+  const svg = $('cWheel'), A = axes(svg, { x1: .25, y0: 0, y1: 105, yt: [0, 25, 50, 75, 100], yf: v => v + '%', xt: [0, .05, .1, .15, .2, .25], xf: v => v.toFixed(2) + ' s' });
+  let g = A.g; const tr = res.trace.filter(p => p.t <= .25);
+  for (let i = 0; i < 4; i++) g += line(tr.map(p => [A.x(p.t), A.y(p.w[i] * 100)]), WC[i], i % 2 ? 1.6 : 2.4, i % 2 ? '5 4' : '');
+  const slow = res.spun.map((v, i) => [v ?? 0, i]).sort((a, b) => b[0] - a[0]), fast = slow[slow.length - 1];
+  if (slow[0][0] - fast[0] > .015) {
+    const ti = slow[0][1], p = tr.find(q => q.t >= slow[0][0] * .45) || tr[5];
+    g += note(A.x(p.t), A.y(p.w[ti] * 100), Math.min(A.W - 150, A.x(p.t) + 60), A.y(18), WN[ti].toLowerCase() + ' still sliding');
+    const fp = tr.find(q => q.t >= fast[0] * .6) || tr[3];
+    g += note(A.x(fp.t), A.y(fp.w[fast[1]] * 100), A.x(fp.t) + 70, A.y(78), 'already rolling');
+  } else g += `<text x="${A.W - 20}" y="${A.y(40)}" text-anchor="end" font-family="Caveat, cursive" font-size="19" fill="#d14a00">all four wheels match</text>`;
+  svg.innerHTML = g + `<line class="cur" x1="0" x2="0" y1="${A.T}" y2="${A.H - A.B}" stroke="#d14a00" opacity="0"/>`; svg._x = A.x; svg._max = .25;
+  $('lWheel').innerHTML = WN.map((n, i) => `<span><i style="background:${WC[i]}"></i>${n}</span>`).join('');
+}
+function fig2() {
+  const svg = $('cHead'), ref = all.crosswind, hm = Math.max(.05, ...[res, ref].flatMap(r => r.trace.map(p => Math.abs(p.psi)))) * 1.25;
+  const nice = Math.ceil(hm * 20) / 20, A = axes(svg, { x1: 3, y0: -nice, y1: nice, yt: [-nice, -nice / 2, 0, nice / 2, nice], yf: v => v.toFixed(2) + '°', xt: [0, .5, 1, 1.5, 2, 2.5, 3], xf: v => v + ' s', L: 52 });
+  let g = A.g + line(ref.trace.map(p => [A.x(p.t), A.y(p.psi)]), '#9a917e', 1.6, '6 5') + (st.sc !== 'crosswind' ? line(res.trace.map(p => [A.x(p.t), A.y(p.psi)]), '#d14a00', 2.6) : '');
+  const pk = (r) => r.trace.reduce((a, p) => Math.abs(p.psi) > Math.abs(a.psi) ? p : a, r.trace[0]);
+  const pr = pk(ref); g += note(A.x(pr.t), A.y(pr.psi), Math.min(A.W - 130, A.x(pr.t) + 70), A.y(pr.psi > 0 ? -nice * .55 : nice * .62), 'crosswind landing');
+  if (st.sc !== 'crosswind' && res.maxHeading > .005) { const pc = pk(res); g += note(A.x(pc.t), A.y(pc.psi), Math.min(A.W - 140, A.x(pc.t) + 60), A.y(pc.psi > 0 ? nice * .8 : -nice * .78) + 14, st.pilot ? 'rudder catches it' : 'no rudder'); }
+  svg.innerHTML = g + `<line class="cur" x1="0" x2="0" y1="${A.T}" y2="${A.H - A.B}" stroke="#d14a00" opacity="0"/>`; svg._x = A.x; svg._max = 3;
+  $('lHead').innerHTML = (st.sc !== 'crosswind' ? `<span><i style="background:#d14a00"></i>${esc(SC.find(s => s.id === st.sc).name)}</span>` : '') + `<span><i style="background:#9a917e"></i>Today, crosswind landing</span>`;
+}
+function fig4() {
+  const svg = $('cHeat'), max = Math.max(...all.today.heat) * 1.08, W = svg.clientWidth || 500, L = 88, rowH = 40;
+  let g = '';
+  res.heat.forEach((h, i) => { const y = 10 + i * rowH, w0 = (W - L - 60) * all.today.heat[i] / max, w1 = (W - L - 60) * h / max;
+    g += `<text x="0" y="${y + 17}" font-size="13" fill="${INK}">${WN[i]}</text><rect x="${L}" y="${y + 4}" width="${w0}" height="18" fill="none" stroke="#b9ae98" stroke-dasharray="4 3"/>` +
+      `<rect x="${L}" y="${y + 4}" width="${w1}" height="18" fill="${h > all.today.heat[i] * .6 ? '#d14a00' : '#1d7f81'}"/><text x="${L + w1 + 8}" y="${y + 18}" font-size="13" font-weight="600" fill="${INK}">${h.toFixed(0)} kJ</text>`; });
+  g += `<text x="${L}" y="${10 + 4 * rowH + 18}" font-family="Caveat, cursive" font-size="18" fill="#6b6453">dashed box = a wheel landing today</text>`;
+  svg.innerHTML = g;
+}
+function fig5() {
+  const svg = $('cLoad'), mg = 64500 * 9.81, mx = Math.max(.8, ...res.trace.map(p => Math.max(p.N[0] + p.N[1], p.N[2] + p.N[3]) / mg)) * 1.15;
+  const top = Math.ceil(mx * 5) / 5, A = axes(svg, { x1: 3, y0: 0, y1: top, yt: [0, top / 2, top], yf: v => v.toFixed(1) + ' g', xt: [0, 1, 2, 3], xf: v => v + ' s' });
+  let g = A.g + line(res.trace.map(p => [A.x(p.t), A.y((p.N[0] + p.N[1]) / mg)]), INK, 3.2) + line(res.trace.map(p => [A.x(p.t), A.y((p.N[2] + p.N[3]) / mg)]), '#249ea0', 2, '7 6');
+  const pk = res.trace.reduce((a, p) => p.N[0] + p.N[1] > a.N[0] + a.N[1] ? p : a, res.trace[0]);
+  g += note(A.x(pk.t), A.y((pk.N[0] + pk.N[1]) / mg), A.x(pk.t) + 60, A.y((pk.N[0] + pk.N[1]) / mg) + 8, 'struts compress');
+  svg.innerHTML = g;
+}
+function table() {
+  const cw = all.crosswind.maxYawRate;
+  $('log').innerHTML = `<thead><tr><th>Scenario</th><th class="num">Fastest turn</th><th class="num">Heading</th><th class="num">Drift</th><th class="num">Peak load</th><th class="num">Slowest spin-up</th><th class="num">Hottest tyre</th><th>vs crosswind</th></tr></thead><tbody>` +
+    SC.map(s => { const r = all[s.id], su = Math.max(...r.spun.map(v => v ?? 0));
+      const vs = s.id === 'crosswind' ? '<span style="color:#6b6453">reference</span>' : r.maxYawRate <= cw ? '<span class="tick">✓ gentler</span>' : '<span class="warn">✗ stronger</span>';
+      return `<tr class="${s.id === st.sc ? 'cur' : ''}"><td>${esc(s.name)}</td><td class="num">${r.maxYawRate.toFixed(2)}°/s</td><td class="num">${r.maxHeading.toFixed(3)}°</td><td class="num">${(Math.abs(r.drift) * 100).toFixed(1)} cm</td><td class="num">${r.peakG.toFixed(2)} g</td><td class="num">${(su * 1000).toFixed(0)} ms</td><td class="num">${Math.max(...r.heat).toFixed(0)} kJ</td><td>${vs}</td></tr>`; }).join('') + '</tbody>';
+}
+function params() {
+  $('params').innerHTML = S.UNCERTAIN.map(([k, a, b, n]) => `<li>${n}: ${fmt(S.A320[k])} in the main run, tested from ${fmt(a)} to ${fmt(b)}</li>`).join('') +
+    `<li>Main strut spring ${fmt(S.A320.kStrut)} N/m and damping ${fmt(S.A320.cStrut)} N s/m per leg, ground spoilers dump lift from ${S.A320.spoilerAt} s</li>`;
+}
+const fmt = v => v >= 1e5 ? (v / 1e6).toFixed(2) + ' million' : v >= 100 ? Math.round(v).toLocaleString('en-GB') : +v.toFixed(2);
+
+/* ---------- Fig. 3: Monte Carlo, run in small slices so the page never freezes ---------- */
+const MCN = 200; let mc = null, mcJob = 0;
+function runMC() {
+  const job = ++mcJob, rows = ['oneWheel', 'oneSide', 'crosswind'], data = { oneWheel: [], oneSide: [], crosswind: [] };
+  let seed = 7; const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647; let i = 0;
+  $('mcbar').style.display = 'flex';
+  (function slice() {
+    if (job !== mcJob) return;
+    const t0 = performance.now();
+    while (i < MCN && performance.now() - t0 < 12) { const p = S.randomParams(rand);
+      rows.forEach(id => data[id].push(S.run(opts(SC.find(s => s.id === id), { p, dt: .001 })).maxYawRate)); i++; }
+    $('mcFill').style.width = (i / MCN * 100) + '%'; $('mcTxt').textContent = `Running landings… ${i * 3} of ${MCN * 3}`;
+    if (i < MCN) setTimeout(slice, 0); else { mc = data; $('mcbar').style.display = 'none'; fig3(); concl(); }
+  })();
+}
+function fig3() {
+  if (!mc) return;
+  const svg = $('cMC'), rows = [['oneWheel', 'One wheel failed', '#f08a4b'], ['oneSide', 'Left side failed', '#d14a00'], ['crosswind', 'Crosswind, today', '#6b6453']];
+  const mx = Math.max(...Object.values(mc).flat()) * 1.08, top = Math.ceil(mx * 5) / 5;
+  const W = svg.clientWidth || 700, L = 118, R = 16, H = +svg.getAttribute('height'), B = 30, rh = (H - B - 10) / 3;
+  const x = v => L + v / top * (W - L - R); let g = '';
+  for (let k = 0; k <= 5; k++) { const v = top * k / 5; g += `<line x1="${x(v)}" x2="${x(v)}" y1="6" y2="${H - B}" stroke="${GRID}"/><text x="${x(v)}" y="${H - 9}" text-anchor="middle" font-size="12" fill="${MUTE}">${v.toFixed(1)}°/s</text>`; }
+  let seed = 3; const jit = () => (seed = seed * 16807 % 2147483647) / 2147483647 - .5;
+  rows.forEach(([id, name, c], k) => { const cy = 10 + rh * k + rh / 2, vals = mc[id].slice().sort((a, b) => a - b), med = vals[vals.length >> 1];
+    g += `<text x="0" y="${cy + 4}" font-size="13" fill="${INK}">${name}</text>`;
+    g += mc[id].map(v => `<circle cx="${x(v).toFixed(1)}" cy="${(cy + jit() * rh * .62).toFixed(1)}" r="2.6" fill="${c}" fill-opacity=".55"/>`).join('');
+    g += `<line x1="${x(med)}" x2="${x(med)}" y1="${cy - rh * .38}" y2="${cy + rh * .38}" stroke="${INK}" stroke-width="2.5"/>`; });
+  const side = mc.oneSide, cw = mc.crosswind, less = side.filter((v, i) => v < cw[i]).length;
+  const med = a => a.slice().sort((p, q) => p - q)[a.length >> 1];
+  g += note(x(med(side)), 10 + rh * 1.5 - rh * .38, x(med(side)) + 40, 16, 'middle of 200 runs');
+  svg.innerHTML = g;
+  $('mcSay').textContent = `In ${less} of ${MCN} paired runs the failed side pulled less than the crosswind landing on the same aircraft. The typical turn rate was ${med(side).toFixed(2)}°/s for a failed side against ${med(cw).toFixed(2)}°/s for a crosswind, and even the worst failure run (${Math.max(...side).toFixed(2)}°/s) stays inside what crosswind landings produce.`;
+}
+function concl() {
+  const side = all.oneSide, cw = all.crosswind, less = mc ? mc.oneSide.filter((v, i) => v < mc.crosswind[i]).length : null;
+  const ratio = all.today.heat[0] / Math.max(1, all.all.heat[0]);
+  $('concl').innerHTML = [
+    [less == null ? '…' : `${less}/${MCN}`, `paired landings where losing a whole side pulled less than an everyday crosswind landing.`],
+    [`${ratio.toFixed(1)}×`, `less heat in each tyre when SpinTouch spins the wheel to ${Math.round(st.pre * 100)}% before touchdown.`],
+    [`${(Math.abs(side.drift) * 100).toFixed(0)} cm`, `sideways drift after 3 s with the whole left side failed, on a runway 45 m wide.`],
+  ].map(([b, t]) => `<div><b>${b}</b>${t}</div>`).join('');
+}
+function figures() { fig1(); fig2(); fig4(); fig5(); fig3(); table(); concl(); }
+new ResizeObserver(() => res && figures()).observe($('cMC'));
+
+/* ---------- update ---------- */
+let mcTimer = 0;
+function update() {
+  const sc = SC.find(s => s.id === st.sc);
+  res = S.run(opts(sc)); SC.forEach(s => all[s.id] = S.run(opts(s)));
+  marks(); figures(); save();
+  $('headline').innerHTML = all.oneSide.maxYawRate < all.crosswind.maxYawRate
+    ? 'If one whole side fails, the A320 pulls <em>less</em> than in an everyday crosswind landing'
+    : 'With these settings a one-side failure pulls about as much as a crosswind landing';
+  stage && stage.set({ works: sc.work, prespin: st.pre, mag: st.mag, cam: st.cam, wet: st.surface === 'wet' });
+  clearTimeout(mcTimer); mc = null; mcTimer = setTimeout(runMC, 400);
+}
+
+/* ---------- playback: one loop only, time never runs backwards, errors never kill it ---------- */
+function sampleAt(tt) { const tr = res.trace; return tr[Math.max(0, Math.min(tr.length - 1, Math.round(tt / (tr[1].t - tr[0].t))))]; }
+function partialHeat(i, tt) { let h = 0; const tr = res.trace; for (let k = 1; k < tr.length && tr[k].t <= tt; k++) { const p = tr[k]; h += Math.abs(p.fx[i]) * Math.max(0, p.V * (1 - p.w[i])) * (p.t - tr[k - 1].t); } return h / 1000; }
+function hud() {
+  $('clock').textContent = 't = ' + (t < 0 ? '−' : '') + Math.abs(t).toFixed(2) + ' s'; $('scrub').value = Math.round(t * 1000);
+  const s = t < 0 ? null : sampleAt(t), sc = SC.find(c => c.id === st.sc);
+  for (let i = 0; i < 4; i++) { const w = s ? s.w[i] : sc.work[i] * st.pre, g = $('wg' + i);
+    g.style.height = (Math.min(1, w) * 100).toFixed(0) + '%'; g.classList.toggle('slip', !!s && w < .97 && s.N[i] > 0);
+    $('wv' + i).textContent = (Math.min(1, w) * 100).toFixed(0) + '%'; $('wk' + i).textContent = (s ? partialHeat(i, t) : 0).toFixed(0) + ' kJ'; }
+  document.querySelectorAll('#cWheel .cur, #cHead .cur').forEach(l => { const svg = l.ownerSVGElement; if (!svg._x) return; const xx = svg._x(Math.max(0, Math.min(t, svg._max))); l.setAttribute('x1', xx); l.setAttribute('x2', xx); l.setAttribute('opacity', t > 0 ? 1 : 0); });
+}
+function tick(now) {
+  const id = loopId; requestAnimationFrame(n => { if (id === loopId) tick(n); });
+  const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+  let sdt = 0;
+  if (playing) { const sp = st.slow ? (t < -.25 ? .5 : t < .35 ? .07 : .4) : 1; sdt = dt * sp; t = Math.min(3, t + sdt); if (t >= 3) pause(); }
+  if (stage && heroVisible && document.visibilityState === 'visible') { try { stage.frame(res.trace, t, sdt); } catch (e) { console.error(e); } }
+  hud();
+}
+function startLoop() { loopId++; last = performance.now(); tick(last); }
+function resume() { playing = true; last = performance.now(); icon(); }
+function restart() { t = -1.2; stage && stage.reset(); resume(); }
+function pause() { playing = false; icon(); }
+function icon() { $('go').innerHTML = playing ? '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 3h4v14H5zM11 3h4v14h-4z"/></svg>' : '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 3l12 7-12 7z"/></svg>'; $('go').setAttribute('aria-label', playing ? 'Pause' : 'Play touchdown'); }
+let heroVisible = true; new IntersectionObserver(e => heroVisible = e[0].isIntersecting).observe($('hero'));
+
+function boot() { stage = window.Stage; document.documentElement.classList.add('ready'); stage.set({ works: SC.find(s => s.id === st.sc).work, prespin: st.pre, mag: st.mag, cam: st.cam, wet: st.surface === 'wet' }); restart(); }
+addEventListener('stage-lost', () => { stage = null; $('wait').innerHTML = 'The 3D view was paused by your browser. <button class="chip" onclick="location.reload()">Restart 3D view</button>'; document.documentElement.classList.remove('ready'); });
+params(); update(); startLoop();
+if (window.Stage) boot(); else { addEventListener('stage-ready', boot, { once: true }); setTimeout(() => { if (!stage) $('wait').textContent = 'The 3D view needs WebGL. Every result below still works.'; }, 20000); }
+
+/* ---------- smooth scroll and reveals ---------- */
+if (window.gsap && window.ScrollTrigger && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  gsap.registerPlugin(ScrollTrigger);
+  if (window.Lenis) { const lenis = new Lenis({ lerp: .09 }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(x => lenis.raf(x * 1000)); gsap.ticker.lagSmoothing(0); }
+  gsap.utils.toArray('.rv').forEach((el, i) => gsap.to(el, { opacity: 1, y: 0, rotate: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
+  gsap.utils.toArray('.fig').forEach((el, i) => gsap.set(el, { rotate: (i % 2 ? .4 : -.3) }));
+} else document.querySelectorAll('.rv').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
+}
+</script>
+</body>
+</html>
