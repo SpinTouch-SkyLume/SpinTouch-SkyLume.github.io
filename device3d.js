@@ -8,6 +8,12 @@ try { await Promise.race([document.fonts.load("800 100px Outfit"), new Promise(r
 
 const canvas = document.getElementById("deviceCanvas");
 const section = document.getElementById("device");
+// still mode (research page): the assembled kit turns slowly on its own, and can be dragged round
+const still = section.dataset.mode === "still"; let drag = 0;
+if (still) { let px = null; canvas.style.cursor = "grab"; canvas.style.touchAction = "pan-y";
+  canvas.addEventListener("pointerdown", e => { px = e.clientX; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", e => { if (px !== null) { drag += (e.clientX - px) * 0.01; px = e.clientX; } });
+  const up = () => px = null; canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up); }
 const cap = { box: document.getElementById("dCap"), step: document.getElementById("dStep"), title: document.getElementById("dTitle"), text: document.getElementById("dText") };
 const rpmBox = document.getElementById("rpm");
 const rpmNum = document.getElementById("rpmNum");
@@ -272,7 +278,7 @@ const seg = (p, a, b) => ease(clamp((p - a) / (b - a)));
 
 let lastTitle = "";
 function caption(step, title, text) {
-  if (title === lastTitle) return;
+  if (title === lastTitle || !cap.box) return;
   lastTitle = title;
   cap.box.classList.add("hide");
   setTimeout(() => { cap.step.textContent = step; cap.title.textContent = title; cap.text.textContent = text; cap.box.classList.remove("hide"); }, 160);
@@ -314,7 +320,7 @@ function frame(now) {
   let tx = 0;
   if (focusing) tx = parts[clamp(idx, 0, parts.length - 1)].g.position.x;
   const dist = lerp(16, 21, explode) - (focusing ? 6 : 0);
-  const orbit = 0.7 + Math.sin(idle * 0.25) * 0.05;
+  const orbit = still ? 0.7 + idle * 0.18 + drag : 0.7 + Math.sin(idle * 0.25) * 0.05;
   camPos.set(tx + Math.sin(orbit) * dist * 0.75, 2.4 + (focusing ? 0.6 : 0), Math.cos(orbit) * dist);
   camLook.set(tx, focusing ? 0.4 : 0.3, 0);
   camPos.lerp(new THREE.Vector3(21, 2.2, 6.5), side);
@@ -322,8 +328,7 @@ function frame(now) {
   camera.position.lerp(camPos, 0.12);
   camera.lookAt(camLook);
 
-  rpmBox.classList.toggle("show", p > .9);
-  rpmNum.textContent = Math.round(seg(p, .9, 1) * 570);
+  if (rpmBox) { rpmBox.classList.toggle("show", p > .9); rpmNum.textContent = Math.round(seg(p, .9, 1) * 570); }
   if (p < .08) caption("Meet the device", "SpinTouch", "A compact electric kit that fits inside an airliner's main wheel. Keep scrolling to take it apart.");
   else if (p < .16) caption("Exploded view", "Seven parts, one job", "Spin the wheel up before touchdown, so it meets the runway already rolling.");
   else if (focusing) { const pt = parts[clamp(idx, 0, parts.length - 1)]; caption("Component " + (idx + 1) + " of " + parts.length, pt.name, pt.text); }
@@ -345,7 +350,7 @@ resize();
 
 function readScroll() {
   const r = section.getBoundingClientRect();
-  p = clamp(-r.top / (section.offsetHeight - window.innerHeight));
+  p = still ? 0.799 : clamp(-r.top / (section.offsetHeight - window.innerHeight));
   return r.bottom > 0 && r.top < window.innerHeight;
 }
 function loop(now) {

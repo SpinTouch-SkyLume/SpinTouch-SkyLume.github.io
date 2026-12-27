@@ -96,7 +96,8 @@ body.home { background: var(--night); }
 .impact2 .note { color: #8a826f; margin-top: 4vh; }
 
 /* ---------- next ---------- */
-.next-band2 { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--night); }
+.next-band2 { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--night); }
+@media (max-width: 1100px) { .next-band2 { grid-template-columns: repeat(2, 1fr); } }
 .next-card2 { padding: 9vh 4vw 10vh; color: #fff; text-decoration: none; border-right: 1px solid rgba(255,255,255,.08); position: relative; overflow: hidden; isolation: isolate; }
 .next-card2::before { content: ""; position: absolute; inset: 0; background: var(--orange-1); transform: translateY(101%); transition: transform .6s cubic-bezier(.7,0,.2,1); z-index: -1; }
 .next-card2:hover::before { transform: none; }

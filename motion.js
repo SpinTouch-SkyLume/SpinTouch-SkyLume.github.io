@@ -76,6 +76,11 @@
   document.querySelectorAll('.step video, .work-row img, .parts img, .parts-media img, figure img').forEach(m => { m.classList.add('shutter');
     ST.create({ trigger: m, start: 'top 85%', once: true, onEnter: () => m.classList.add('open') }); });
   addEventListener('load', () => ST.refresh());
+  // safety net: if a trigger was missed (late-loading media, very fast scrolling), anything on screen still appears
+  let rf = 0; document.querySelectorAll('img, video').forEach(m => ['load', 'loadedmetadata', 'error'].forEach(ev => m.addEventListener(ev, () => { clearTimeout(rf); rf = setTimeout(() => ST.refresh(), 200); }, { once: true })));
+  const onScreen = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight * .95 && r.bottom > 0; };
+  setInterval(() => { ST.getAll().forEach(t => { const a = t.animation; if (a && !t.vars.scrub && !t.vars.pin && a.progress() === 0 && !a.isActive() && t.trigger && onScreen(t.trigger)) a.play(); });
+    document.querySelectorAll('.shutter:not(.open)').forEach(m => { if (onScreen(m)) m.classList.add('open'); }); }, 700);
 
   /* cursor + magnetic buttons */
   if (matchMedia('(hover: hover)').matches && !reduce) {
