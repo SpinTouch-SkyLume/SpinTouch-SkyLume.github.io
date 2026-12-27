@@ -362,7 +362,6 @@ function loop(now) {
   requestAnimationFrame(loop);
   if (document.hidden || !readScroll()) { restT = now; return; }
   rest = p === restP ? rest + (now - restT) / 1000 : 0; restP = p; restT = now;
-  if (rest > .5) { restOdd = !restOdd; if (restOdd) return; }
   frame(now);
 }
 requestAnimationFrame(loop);

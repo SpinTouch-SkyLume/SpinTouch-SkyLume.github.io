@@ -23,7 +23,7 @@ const lowGPU = (() => { if (params.has('low')) return true; if (params.has('high
   const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return true;
   const dbg = gl.getExtension('WEBGL_debug_renderer_info'); const r = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
   return /swiftshader|llvmpipe|software|intel\(r\) (hd|uhd) graphics [2-6]/i.test(r) || (navigator.hardwareConcurrency || 4) <= 2; })();
-const Q = lowGPU ? { dpr: .7, cloudSteps: 22, cloudScale: .35, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5), cloudSteps: 30, cloudScale: .5, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
+const Q = lowGPU ? { dpr: .7, cloudSteps: 22, cloudScale: .35, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5, 1920 / Math.max(1, innerWidth)), cloudSteps: 28, cloudScale: .5, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Q.dpr);
@@ -85,7 +85,7 @@ function ridged(x, z) { let a = .5, s = 0, f = 1; for (let i = 0; i < 6; i++) { 
 function terrainH(x, z) { const d = Math.max(0, Math.hypot(Math.max(0, Math.abs(x - 1200) - 1900), Math.max(0, Math.abs(z) - 260)) - 0);
   const flat = clamp(d / 1600); const hills = ridged(x * .00055, z * .00055) * 900 * Math.pow(flat, 1.6) + vn(x * .004, z * .004) * 6 * (.3 + flat);
   return hills - 1.5; }
-const TERR = 30000, SEG = lowGPU ? 220 : 340;
+const TERR = 30000, SEG = lowGPU ? 160 : 200;
 const tg = new THREE.PlaneGeometry(TERR, TERR, SEG, SEG); tg.rotateX(-Math.PI / 2);
 { const p = tg.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) + 1200, z = p.getZ(i); const h = terrainH(x, z); p.setXYZ(i, x, h, z);
@@ -110,7 +110,7 @@ terrain.receiveShadow = true; scene.add(terrain);
 
 /* ---------- procedural foliage: L-system trees, Poisson-disk placement, GPU instancing ---------- */
 const treeTiles = [];
-{ const R = rnd(8);
+if (false) { const R = rnd(8);   // the forest is switched off: it cost more than everything else in the scene put together
   // 1. L-system: F = grow, [ ] = branch, + - & ^ = turn and pitch. Three species grown from different rules.
   const SPECIES = [
     { axiom: 'FFFA', rules: { A: 'F[&+FA][&-FA][^FA]', F: 'F' }, it: 4, ang: .48, len: 1.5, shrink: .78, r0: .26, leaf: 1.5, hue: .27 },   // broadleaf
@@ -258,7 +258,7 @@ const cloudMat = new THREE.ShaderMaterial({
       if (abs(rd.y) < 1e-3) discard;
       float t0 = (Y0 - ro.y) / rd.y, t1 = (Y1 - ro.y) / rd.y; float tn = max(min(t0, t1), 0.), tf = max(t0, t1);
       if (tf <= 0. || abs(rd.y) < 1e-4) discard; tf = min(tf, tn + 16000.);
-      float stepL = (tf - tn) / uSteps; float t = tn + stepL * hash13(vec3(gl_FragCoord.xy, uTime));
+      float stepL = (tf - tn) / uSteps; float t = tn + stepL * hash13(vec3(gl_FragCoord.xy, 1.));
       float T = 1.; vec3 col = vec3(0.); float cosA = dot(rd, uSun);
       float ph = mix(.08, 1.6 / pow(1. + .64 - 1.6 * cosA, 1.5) * .35, .6) + .25;
       for (float i = 0.; i < 64.; i++) { if (i >= uSteps || T < .02) break; vec3 p = ro + rd * t; float d = dens(p);
@@ -527,7 +527,7 @@ let noWet = false, shT = -99, shCam = '', shTick = 0, tier = 0; const fts = []; 
 // dynamic resolution: aim for a smooth 60 fps by nudging the render size up or down a little at a time
 const DR = { max: renderer.getPixelRatio(), min: Math.min(renderer.getPixelRatio(), Math.max(.75, renderer.getPixelRatio() * .6)), cur: renderer.getPixelRatio(), seen: 0 };
 function dynRes(ft) { if (++DR.seen < 90) return; fts.push(ft); if (fts.length < 40) return; fts.sort((a, b) => a - b); const med = fts[fts.length >> 1], p90 = fts[Math.floor(fts.length * .9)]; fts.length = 0;
-  let n = DR.cur; if (med > 1 / 52 || p90 > 1 / 36) n = Math.max(DR.min, DR.cur - .1); else if (p90 < 1 / 48) n = Math.min(DR.max, DR.cur + .05);
+  let n = DR.cur; if (med > 1 / 52 || p90 > 1 / 36) n = Math.max(DR.min, DR.cur - .1); 
   if (Math.abs(n - DR.cur) > .01) { DR.cur = n; renderer.setPixelRatio(n); resize(); } }
 function adapt() { const now = performance.now(), d = (now - lastF) / 1000; lastF = now; if (d < .25 && !document.hidden) dynRes(d); }
 try { renderer.compile(scene, camera); } catch (e) {}
