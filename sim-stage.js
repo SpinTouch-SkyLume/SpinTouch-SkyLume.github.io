@@ -23,7 +23,7 @@ const lowGPU = (() => { if (params.has('low')) return true; if (params.has('high
   const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return true;
   const dbg = gl.getExtension('WEBGL_debug_renderer_info'); const r = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
   return /swiftshader|llvmpipe|software|intel\(r\) (hd|uhd) graphics [2-6]/i.test(r) || (navigator.hardwareConcurrency || 4) <= 2; })();
-const Q = lowGPU ? { dpr: .7, cloudSteps: 22, cloudScale: .35, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5, 1920 / Math.max(1, innerWidth)), cloudSteps: 28, cloudScale: .5, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
+const Q = lowGPU ? { dpr: .7, cloudSteps: 22, cloudScale: .35, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5, 1600 / Math.max(1, innerWidth)), cloudSteps: 28, cloudScale: .4, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Q.dpr);
@@ -364,7 +364,7 @@ class CloudPass extends Pass {
   setSize(w, h) { this.ok = false; this.w = w; this.h = h; this.rt.setSize(Math.max(1, Math.round(w * this.scale)), Math.max(1, Math.round(h * this.scale))); }
   render(r, writeBuffer, readBuffer) {
     const ac = r.autoClear, cc = r.getClearAlpha(), col = new THREE.Color(); r.getClearColor(col);
-    this.n = (this.n || 0) + 1; const redo = !this.ok || this.n % 2 === 0 || this.force; this.force = false;
+    this.n = (this.n || 0) + 1; const redo = true; this.force = false;
     if (redo) { this.ok = true; r.setRenderTarget(this.rt); r.setClearColor(0x000000, 0); r.clear(); }
     if (redo && clouds.visible) {
       const keep = scene.children.map(o => o.visible); scene.children.forEach(o => o.visible = (o === terrain || o === plane)); beams.forEach(b => b.visible = false);
@@ -458,7 +458,8 @@ const marks = new THREE.Mesh(new THREE.PlaneGeometry(ML, MWd), new THREE.MeshSta
 marks.rotation.x = -Math.PI / 2; marks.position.set(TD + ML / 2 - 20, .095, 0); scene.add(marks);
 const toMark = (x, z) => [((x - (TD - 20)) / ML) * MW, (z / MWd + .5) * MH];
 function rubberMark(x0, z0, x1, z1, a) { const p0 = toMark(x0, z0), p1 = toMark(x1, z1);
-  mx.strokeStyle = `rgba(14,12,11,${a})`; mx.lineWidth = .32 / MWd * MH; mx.lineCap = 'round'; mx.beginPath(); mx.moveTo(...p0); mx.lineTo(...p1); mx.stroke(); mTex.needsUpdate = true; }
+  mx.strokeStyle = `rgba(14,12,11,${a})`; mx.lineWidth = .32 / MWd * MH; mx.lineCap = 'round'; mx.beginPath(); mx.moveTo(...p0); mx.lineTo(...p1); mx.stroke(); markDirty = true; }
+let markDirty = false, markTick = 0;   // the rubber-mark texture is sent to the GPU at most every third frame
 
 /* cameras */
 const CAMS = {
@@ -474,6 +475,7 @@ const tmp = new THREE.Vector3(), prevCam = new THREE.Vector3(), prevLook = new T
 let lastT = -9;
 
 function frame(trace, t, dt) {
+  if (markDirty && ++markTick % 3 === 0) { mTex.needsUpdate = true; markDirty = false; }
   // before touchdown: on final approach, sinking at 1.5 m/s with gear down
   const V0 = 69.4, pre = t < 0;
   const s = pre ? trace[0] : trace[Math.min(trace.length - 1, Math.max(0, Math.round(t / (trace[1].t - trace[0].t))))];
@@ -525,16 +527,16 @@ function resize() { const r = canvas.getBoundingClientRect(), w = Math.max(1, r.
 new ResizeObserver(resize).observe(canvas); resize();
 let noWet = false, shT = -99, shCam = '', shTick = 0, tier = 0; const fts = []; let lastF = performance.now();
 // dynamic resolution: aim for a smooth 60 fps by nudging the render size up or down a little at a time
-const DR = { max: renderer.getPixelRatio(), min: Math.min(renderer.getPixelRatio(), Math.max(.75, renderer.getPixelRatio() * .6)), cur: renderer.getPixelRatio(), seen: 0 };
-function dynRes(ft) { if (++DR.seen < 90) return; fts.push(ft); if (fts.length < 40) return; fts.sort((a, b) => a - b); const med = fts[fts.length >> 1], p90 = fts[Math.floor(fts.length * .9)]; fts.length = 0;
-  let n = DR.cur; if (med > 1 / 52 || p90 > 1 / 36) n = Math.max(DR.min, DR.cur - .1); 
+const DR = { max: renderer.getPixelRatio(), min: Math.min(renderer.getPixelRatio(), .55), cur: renderer.getPixelRatio(), seen: 0 };
+function dynRes(ft) { if (++DR.seen < 60) return; fts.push(ft); if (fts.length < 40) return; fts.sort((a, b) => a - b); const med = fts[fts.length >> 1], p90 = fts[Math.floor(fts.length * .9)]; fts.length = 0;
+  let n = DR.cur; if (med > 1 / 52 || p90 > 1 / 36) n = Math.max(DR.min, DR.cur - (med > 1 / 40 ? .15 : .08)); 
   if (Math.abs(n - DR.cur) > .01) { DR.cur = n; renderer.setPixelRatio(n); resize(); } }
 function adapt() { const now = performance.now(), d = (now - lastF) / 1000; lastF = now; if (d < .25 && !document.hidden) dynRes(d); }
 try { renderer.compile(scene, camera); } catch (e) {}
 window.__S = { renderer, composer, cloudPass, bloom, lens, DR, wet };
 window.Stage = {
   frame: (trace, t, dt) => { frame(trace, t, dt);
-    renderer.shadowMap.needsUpdate = ((t !== shT || camMode !== shCam) && (++shTick % 2 === 0 || camMode !== shCam)) || shTick % 30 === 0; shT = t; shCam = camMode;   // shadows: every other frame while moving   // shadows only redrawn when the aircraft moves
+    renderer.shadowMap.needsUpdate = t !== shT || camMode !== shCam || (++shTick % 30 === 0); shT = t; shCam = camMode;   // shadows: every other frame while moving   // shadows only redrawn when the aircraft moves
     composer.render(); adapt(); },
   set: o => { if (o.wet != null) wetOn = o.wet; if (o.cam) camMode = o.cam; if (o.mag != null) mag = o.mag; if (o.works) worksMask = o.works; if (o.prespin != null) prespin = o.prespin; },
   reset: resetRun, lowGPU,

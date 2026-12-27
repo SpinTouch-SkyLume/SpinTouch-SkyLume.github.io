@@ -24,7 +24,7 @@ const lowGPU = (() => { if (params.has('low')) return true; if (params.has('high
   const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return true;
   const dbg = gl.getExtension('WEBGL_debug_renderer_info'); const r = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
   return /swiftshader|llvmpipe|software|intel\(r\) (hd|uhd) graphics [2-6]/i.test(r) || (navigator.hardwareConcurrency || 4) <= 2; })();
-const Q = lowGPU ? { dpr: .7, cloudSteps: 22, cloudScale: .35, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5, 1920 / Math.max(1, innerWidth)), cloudSteps: 28, cloudScale: .5, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
+const Q = lowGPU ? { dpr: .7, cloudSteps: 22, cloudScale: .35, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5, 1600 / Math.max(1, innerWidth)), cloudSteps: 28, cloudScale: .4, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Q.dpr);
@@ -298,7 +298,7 @@ class CloudPass extends Pass {
   setSize(w, h) { this.ok = false; this.w = w; this.h = h; this.rt.setSize(Math.max(1, Math.round(w * this.scale)), Math.max(1, Math.round(h * this.scale))); }
   render(r, writeBuffer, readBuffer) {
     const ac = r.autoClear, cc = r.getClearAlpha(), col = new THREE.Color(); r.getClearColor(col);
-    this.n = (this.n || 0) + 1; const redo = !this.ok || this.n % 2 === 0 || this.force; this.force = false;
+    this.n = (this.n || 0) + 1; const redo = true; this.force = false;
     if (redo) { this.ok = true; r.setRenderTarget(this.rt); r.setClearColor(0x000000, 0); r.clear(); }
     if (redo && clouds.visible) {
       const keep = scene.children.map(o => o.visible); scene.children.forEach(o => o.visible = (o === terrain || o === plane)); beams.forEach(b => b.visible = false);
@@ -411,14 +411,14 @@ window.__cinema = { THREE, scene, clouds, cloudPass, bloom, lens, renderer, came
 const fpsLog = []; let tier = 0, lastT0 = performance.now(), noWet = false;
 let settle = 0, skip = false, shadowP = -1, shadowTick = 0;
 // dynamic resolution: aim for a smooth 60 fps by nudging the render size up or down a little at a time
-const DR = { max: renderer.getPixelRatio(), min: Math.min(renderer.getPixelRatio(), Math.max(.75, renderer.getPixelRatio() * .6)), cur: renderer.getPixelRatio(), seen: 0 };
-function dynRes(ft) { if (++DR.seen < 90) return; fpsLog.push(ft); if (fpsLog.length < 40) return; fpsLog.sort((a, b) => a - b); const med = fpsLog[fpsLog.length >> 1], p90 = fpsLog[Math.floor(fpsLog.length * .9)]; fpsLog.length = 0;
-  let n = DR.cur; if (med > 1 / 52 || p90 > 1 / 36) n = Math.max(DR.min, DR.cur - .1); 
+const DR = { max: renderer.getPixelRatio(), min: Math.min(renderer.getPixelRatio(), .55), cur: renderer.getPixelRatio(), seen: 0 };
+function dynRes(ft) { if (++DR.seen < 60) return; fpsLog.push(ft); if (fpsLog.length < 40) return; fpsLog.sort((a, b) => a - b); const med = fpsLog[fpsLog.length >> 1], p90 = fpsLog[Math.floor(fpsLog.length * .9)]; fpsLog.length = 0;
+  let n = DR.cur; if (med > 1 / 52 || p90 > 1 / 36) n = Math.max(DR.min, DR.cur - (med > 1 / 40 ? .15 : .08)); 
   if (Math.abs(n - DR.cur) > .01) { DR.cur = n; renderer.setPixelRatio(n); resize(); } }
 function loop(now) { const dt = Math.min(.05, (now - lastT) / 1000);
   if (visible && !window.__manual && !window.__hold && !document.hidden) { target = progress();
     lastT = now; cur += (target - cur) * Math.min(1, dt * 6); frame(cur, dt);
-    renderer.shadowMap.needsUpdate = (Math.abs(cur - shadowP) > 1e-5 && ++shadowTick % 2 === 0) || (++shadowTick % 60 === 0); if (renderer.shadowMap.needsUpdate) shadowP = cur;
+    renderer.shadowMap.needsUpdate = Math.abs(cur - shadowP) > 1e-5 || (++shadowTick % 60 === 0); if (renderer.shadowMap.needsUpdate) shadowP = cur;
     composer.render();
     const raw = (now - lastT0) / 1000;
     if (raw < .25) dynRes(raw); }

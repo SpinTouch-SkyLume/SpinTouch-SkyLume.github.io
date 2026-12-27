@@ -12,7 +12,7 @@ h1, h2, h3, .logo, .num { font-family: "Outfit", system-ui, sans-serif; }
 .brand { display: block; font-size: clamp(3rem, 8.5vw, 7rem); line-height: 1; margin: 6px 0 18px; color: #fff; text-shadow: 0 6px 30px rgba(0,0,0,.35); }
 .brand span { color: var(--orange-1); }
 
-.nav { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 16px 5vw; background: rgba(0, 95, 96, 0.72); backdrop-filter: blur(10px); }
+.nav { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 16px 5vw; background: rgba(0, 95, 96, 0.93); }
 .logo { color: #fff; font-size: 1.6rem; text-decoration: none; display: flex; align-items: center; gap: 10px; }
 .logo-dot { width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(var(--orange-1), var(--orange-3), var(--orange-1)); animation: spin 2s linear infinite; }
 .nav nav { display: flex; gap: 26px; align-items: center; }
@@ -33,7 +33,7 @@ h1, h2, h3, .logo, .num { font-family: "Outfit", system-ui, sans-serif; }
 .scroll-hint { position: absolute; bottom: 30px; left: 50%; width: 26px; height: 42px; border: 2px solid #fff8; border-radius: 14px; transform: translateX(-50%); }
 .scroll-hint span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; background: #fff; border-radius: 2px; transform: translateX(-50%); animation: wheel 1.6s infinite; }
 
-.caption { position: absolute; left: 5vw; bottom: 9vh; max-width: 420px; border-radius: var(--radius); padding: 22px 26px; box-shadow: 0 18px 50px rgba(0,0,0,.25); transition: opacity .35s, transform .35s; background: rgba(5,40,42,.72); backdrop-filter: blur(10px); border-left: 6px solid var(--orange-1); color: #fff; }
+.caption { position: absolute; left: 5vw; bottom: 9vh; max-width: 420px; border-radius: var(--radius); padding: 22px 26px; box-shadow: 0 18px 50px rgba(0,0,0,.25); transition: opacity .35s, transform .35s; background: rgba(5,40,42,.72); border-left: 6px solid var(--orange-1); color: #fff; }
 .caption.hide { opacity: 0; transform: translateY(16px); }
 .cap-step { font-size: .78rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; color: var(--orange-3); }
 .caption h2 { font-size: 1.6rem; margin: 4px 0 8px; color: #fff; }
@@ -50,7 +50,7 @@ h1, h2, h3, .logo, .num { font-family: "Outfit", system-ui, sans-serif; }
 .flight { height: 800vh; position: relative; background: #031a1b; }
 .shot { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; will-change: transform, opacity; }
 .shot-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,40,41,.55) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,0) 60%, rgba(0,40,41,.7) 100%); }
-.ftext { position: absolute; left: 5vw; bottom: 10vh; max-width: 440px; color: #fff; opacity: 0; transform: translateY(24px); transition: opacity .5s, transform .5s; background: rgba(0,63,64,.55); backdrop-filter: blur(8px); padding: 22px 26px; border-radius: 18px; border-left: 6px solid var(--orange-1); }
+.ftext { position: absolute; left: 5vw; bottom: 10vh; max-width: 440px; color: #fff; opacity: 0; transform: translateY(24px); transition: opacity .5s, transform .5s; background: rgba(0,63,64,.55); padding: 22px 26px; border-radius: 18px; border-left: 6px solid var(--orange-1); }
 .ftext.on { opacity: 1; transform: none; }
 .ftext h2 { font-size: 1.8rem; margin: 4px 0 8px; }
 .ftext p { color: #e0f2f2; }

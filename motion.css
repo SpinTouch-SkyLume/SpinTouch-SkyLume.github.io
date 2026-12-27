@@ -17,8 +17,8 @@ body.home { background: var(--night); }
 @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
 
 /* nav goes quiet over the film */
-.home .nav { background: transparent; backdrop-filter: none; transition: background .5s, transform .5s; }
-.home .nav.solid { background: rgba(10,20,22,.78); backdrop-filter: blur(12px); }
+.home .nav { background: transparent; transition: background .5s, transform .5s; }
+.home .nav.solid { background: rgba(10,20,22,.93); }
 .nav.away { transform: translateY(-110%); }
 
 /* ---------- the journey ---------- */
@@ -107,7 +107,7 @@ body.home { background: var(--night); }
 .next-card2 span::after { content: " →"; display: inline-block; transition: transform .4s; } .next-card2:hover span::after { transform: translateX(8px); }
 
 /* the cursor: a small ring that grows over anything clickable */
-.cursor { position: fixed; z-index: 200; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid rgba(253,89,1,.9); border-radius: 50%; pointer-events: none; transition: width .3s, height .3s, margin .3s, background .3s, opacity .3s; mix-blend-mode: difference; opacity: 0; }
+.cursor { position: fixed; z-index: 200; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid rgba(253,89,1,.9); border-radius: 50%; pointer-events: none; transition: width .3s, height .3s, margin .3s, background .3s, opacity .3s;  opacity: 0; }
 .cursor.on { opacity: 1; } .cursor.big { width: 70px; height: 70px; margin: -35px 0 0 -35px; background: rgba(253,89,1,.25); }
 @media (hover: none) { .cursor { display: none; } }
 
@@ -167,5 +167,5 @@ body::after { content: ""; position: fixed; inset: -50%; z-index: 300; pointer-e
 .shutter { clip-path: inset(12% 6% 12% 6% round 20px); transition: clip-path 1.4s cubic-bezier(.7,0,.2,1); } .shutter.open { clip-path: inset(0 0 0 0 round 20px); }
 
 .nav { transition: background .5s, transform .5s, backdrop-filter .5s; }
-body:has(.page-head.has-sky) .nav:not(.solid) { background: transparent; backdrop-filter: none; }
-body:has(.page-head.has-sky) .nav.solid { background: rgba(10,20,22,.78); backdrop-filter: blur(12px); }
+body:has(.page-head.has-sky) .nav:not(.solid) { background: transparent; }
+body:has(.page-head.has-sky) .nav.solid { background: rgba(10,20,22,.93); }
