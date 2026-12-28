@@ -33,7 +33,7 @@
 .why-panel p{color:#26302e;line-height:1.6}
 .why-panel figure{margin:0 0 16px}.why-panel img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid #d8cfbe}
 .working{font-family:"Caveat",cursive;font-size:1.45rem;line-height:1.35;color:#23408e;margin:14px 0 6px;padding-left:14px;border-left:2px solid #c9bfa9}
-.working span{display:block}.working .ans{color:#d14a00;font-weight:700}
+.working span{display:block}.irow p .hw{display:block;font-family:"Caveat",cursive;font-size:1.45rem;line-height:1.25;color:#23408e;margin-top:10px}.working .ans{color:#d14a00;font-weight:700}
 .src-line{font-size:.82rem;color:#6b6453!important;margin-top:8px}.src-line a{color:#d14a00}
 @media(max-width:900px){.mission,.why-grid{grid-template-columns:minmax(0,1fr)}.mission{gap:24px;padding:60px 5vw}.why{padding:60px 5vw}}
 </style>
@@ -163,10 +163,10 @@
   <section class="impact2" id="impact">
     <p class="kicker">The numbers so far</p>
     <div class="impact-rows">
-      <div class="irow"><div class="ival"><span class="num" data-to="76">0</span><span class="unit">%</span></div><p>less energy rubbed into the tyre when the wheel is pre-spun to half speed <small>landing test in Project Chrono</small></p></div>
-      <div class="irow"><div class="ival"><span class="num" data-to="193">0</span><span class="unit">°C</span></div><p>peak tread temperature at 50% prespin, down from about 307°C <small>published University of Sussex simulations</small></p></div>
-      <div class="irow"><div class="ival"><span class="num" data-to="3.9" data-dec="1">0</span><span class="unit">&times;</span></div><p>safety margin of our 6 mm carrier plate in a hard landing <small>FreeCAD and CalculiX</small></p></div>
-      <div class="irow"><div class="ival"><span class="num" data-to="1.5" data-dec="1">0</span><span class="unit">kW</span></div><p>motor power per wheel, about the size of an electric bike motor <small>spin-up test in Project Chrono</small></p></div>
+      <div class="irow"><div class="ival"><span class="num" data-to="76">0</span><span class="unit">%</span></div><p>less energy rubbed into the tyre when the wheel is pre-spun to half speed <span class="hw">347 kJ today &rarr; 84 kJ at half speed<br>1 &minus; 84 &divide; 347 = 0.76, so 76% less</span> <small>landing test in Project Chrono</small></p></div>
+      <div class="irow"><div class="ival"><span class="num" data-to="193">0</span><span class="unit">°C</span></div><p>peak tread temperature at 50% prespin, down from about 307°C <span class="hw">307 &minus; 193 = 114&deg;C cooler<br>114 &divide; 307 &asymp; 0.37, so about 37% cooler</span> <small>published University of Sussex simulations</small></p></div>
+      <div class="irow"><div class="ival"><span class="num" data-to="3.9" data-dec="1">0</span><span class="unit">&times;</span></div><p>safety margin of our 6 mm carrier plate in a hard landing <span class="hw">276 MPa, where our aluminium starts to bend<br>&divide; 70.2 MPa, the most stress in a hard landing &asymp; 3.9</span> <small>FreeCAD and CalculiX</small></p></div>
+      <div class="irow"><div class="ival"><span class="num" data-to="1.5" data-dec="1">0</span><span class="unit">kW</span></div><p>motor power per wheel, about the size of an electric bike motor <span class="hw">power = torque &times; spin speed<br>25 N&middot;m &times; 59.5 rad/s &asymp; 1,490 W &asymp; 1.5 kW</span> <small>spin-up test in Project Chrono</small></p></div>
     </div>
     <p class="note">Each figure was checked in FreeCAD or Project Chrono, or comes from published research. <a href="simulator.html#tests">See the tests and screenshots</a>. Our treadmill rig is being built for physical data.</p>
   </section>

@@ -30,6 +30,7 @@
 .budget-tab th{background:#ebe4d6;font-weight:600}
 .budget-tab td:nth-child(3){white-space:nowrap}
 .budget-tab .grp td{font-family:"Caveat",cursive;font-size:1.4rem;color:#23408e;background:#f6f1e7;padding-top:10px}
+.hw-strip{grid-column:1/-1;font-family:"Caveat",cursive;font-size:1.4rem;line-height:1.3;color:#23408e;margin:14px 0 0;padding-left:14px;border-left:2px solid #c9bfa9}
 .budget-tab .tot td{font-weight:700;background:#ebe4d6}
 </style>
 </head>
@@ -84,7 +85,7 @@
     </div>
     <div class="work-row reveal">
       <div class="work-text"><span class="step-n">Simulation</span><h3>A landing simulator to test ideas fast.</h3><p>Our landing simulator lets us change the prespin, fail one motor or a whole side, switch to a wet runway and watch the touchdown in 3D, with the heat, skid and heading worked out wheel by wheel. It's a quick way to try ideas. The numbers that matter we then checked properly: in Project Chrono, a 25 N·m motor took an A320 wheel to half speed in 62 s, using 1.5 kW.</p><a class="btn" href="simulator.html">Open the simulator</a></div>
-      <div class="work-media stat-strip"><div><b>1.5 kW</b><span>motor power per A320 wheel</span></div><div><b>25 N·m</b><span>torque to spin the wheel up</span></div><div><b>62 s</b><span>to reach half speed, tested in Project Chrono</span></div></div>
+      <div class="work-media stat-strip"><div><b>1.5 kW</b><span>motor power per A320 wheel</span></div><div><b>25 N·m</b><span>torque to spin the wheel up</span></div><div><b>62 s</b><span>to reach half speed, tested in Project Chrono</span></div><p class="hw-strip">half wheel speed = 69.4 m/s &divide; 0.584 m &divide; 2 = 59.5 rad/s<br>time = 25 kg&middot;m&sup2; &times; 59.5 &divide; (25 &minus; 1) N&middot;m &asymp; 62 s<br>power = 25 N&middot;m &times; 59.5 rad/s &asymp; 1,490 W &asymp; 1.5 kW</p></div>
     </div>
     <div class="work-row flip reveal">
       <div class="work-text"><span class="step-n">Test rig</span><h3>Proving it on a treadmill runway.</h3><p>A treadmill stands in for the runway. A rubber wheel with a steel flywheel is spun up by an Arduino-controlled motor through a one-way bearing, then dropped onto the belt. We log wheel speed and tread temperature on every drop, and compare no prespin with 50% and 70%.</p></div>

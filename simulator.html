@@ -190,6 +190,7 @@ button,select,input{font:inherit;color:inherit}
 .tests figure{margin:0}
 .tests figure img{display:block;width:100%;height:auto;border:1px solid #d8cfbe;background:#eee;cursor:zoom-in}
 .tests figcaption{font-size:13px;color:#4d5856;margin-top:6px}
+.hw-work{font-family:Caveat,cursive;font-size:21px;line-height:1.3;color:#23408e;margin:12px 0 6px;padding-left:12px;border-left:2px solid #c9bfa9}.hw-work span{display:block}.hw-work .ans{color:#d14a00;font-weight:700}
 .tests .verdict{display:inline-block;margin-top:6px;padding:5px 12px;border-radius:999px;background:#e3f1ea;color:#1f6b47;font-size:13px;font-weight:600}
 .tests .verdict.changed{background:#fdeedd;color:#9a4a07}
 .zoom{position:fixed;inset:0;background:rgba(4,12,13,.92);display:none;align-items:center;justify-content:center;z-index:999;cursor:zoom-out;padding:20px}
@@ -218,6 +219,7 @@ button,select,input{font:inherit;color:inherit}
       <tr><td>50%</td><td class="num">84 kJ (76% less)</td><td class="num">130 kN</td><td class="num">2.2 m</td></tr>
       <tr><td>80%</td><td class="num">13 kJ (96% less)</td><td class="num">53 kN</td><td class="num">0.7 m</td></tr></tbody></table></div>
     <p>We also tried a wet runway and a very grippy one. The total energy changed a little, but pre-spinning to half speed still left only about a quarter of it every time. That matches the simple physics: if you halve the difference in speed, you quarter the energy.</p>
+    <div class="hw-work"><span>speed gap today = the whole landing speed</span><span>at 50% prespin the gap is &frac12; &nbsp; at 80% prespin it is &frac15;</span><span>heat follows the gap squared: (&frac12;)&sup2; = 0.25 &nbsp; and &nbsp; (&frac15;)&sup2; = 0.04</span><span>so the rule says 75% less and 96% less</span><span>Chrono: 84 &divide; 347 = 0.24 &rarr; 76% less &nbsp; and &nbsp; 13 &divide; 347 = 0.04 &rarr; 96% less</span><span><b class="ans">Chrono and the simple rule agree</b></span></div>
     <span class="verdict">The claim holds: 76% less energy at half speed</span></div>
 
   <div class="fig rv"><div class="cap"><span class="no">Test 2</span><h3>How hot the surface of the tread gets</h3></div>
@@ -227,11 +229,13 @@ button,select,input{font:inherit;color:inherit}
       <figure><img onerror="this.closest('figure').style.display='none'" src="img/fc-tyre-spintouch.jpg" alt="FreeCAD window showing the tread temperature with the wheel pre-spun" loading="lazy" width="1400" height="778"><figcaption>With the wheel pre-spun to half speed, the temperature rise is less than half.</figcaption></figure>
     </div>
     <p>The surface temperature rise came out at 692 K for a wheel that starts still and 299 K with SpinTouch, which is 57% less.</p>
+    <div class="hw-work"><span>surface rise: 692 K today, 299 K with SpinTouch</span><span>1 &minus; 299 &divide; 692 = 0.57, so 57% less</span><span>a rise of 1 K is the same as a rise of 1&deg;C</span><span><b class="ans">less skid, a cooler tread</b></span></div>
     <span class="verdict">The trend is confirmed</span></div>
 
   <div class="fig rv"><div class="cap"><span class="no">Test 3</span><h3>How big the motor needs to be</h3></div>
     <p>We say the motor only needs to be about as powerful as an electric bike motor, around 1.5 kW. To check, we gave Chrono the same wheel and tyre as in Test 1, but this time held in the air, with only the motor and a little bearing friction acting on it. Then we timed how long different motors take to reach half of the touchdown speed.</p>
     <div class="shots one"><figure><img onerror="this.closest('figure').style.display='none'" src="img/chrono-motor.jpg" alt="Graph from Project Chrono of wheel speed against time for two motor sizes" loading="lazy" width="1400" height="700"><figcaption>A 25 N·m motor gets the wheel to 568 rpm in 62 seconds and is using 1.49 kW by the end. A 41 N·m motor does it in 37 seconds at 2.44 kW.</figcaption></figure></div>
+    <div class="hw-work"><span>landing speed: 135 knots &times; 0.514 = 69.4 m/s</span><span>full wheel spin = 69.4 m/s &divide; 0.584 m tyre radius = 118.9 rad/s</span><span>half speed = 59.5 rad/s, and 59.5 &times; 60 &divide; 2&pi; &asymp; 568 rpm</span><span>time = spin inertia &times; spin speed &divide; (motor torque &minus; bearing friction)</span><span>25 kg&middot;m&sup2; &times; 59.5 &divide; (25 &minus; 1) N&middot;m &asymp; 62 s</span><span>power = torque &times; spin speed = 25 &times; 59.5 &asymp; 1,490 W</span><span>bigger motor: 25 &times; 59.5 &divide; 40 &asymp; 37 s &nbsp; and &nbsp; 41 &times; 59.5 &asymp; 2,440 W</span><span><b class="ans">about 1.5 kW and about a minute</b></span></div>
     <span class="verdict">The claim holds: about 1.5 kW and a minute of spin-up</span></div>
 
   <div class="fig rv"><div class="cap"><span class="no">Test 4</span><h3>Will the carrier plate survive a hard landing?</h3></div>
@@ -248,6 +252,7 @@ button,select,input{font:inherit;color:inherit}
       <tr><td>12 mm, hard landing</td><td class="num">2.70 kg</td><td class="num">23.3 MPa</td><td class="num">11.8</td></tr>
       <tr><td>6 mm, normal landing</td><td class="num">1.35 kg</td><td class="num">67.9 MPa</td><td class="num">4.1</td></tr>
       <tr><td>6 mm, hard landing</td><td class="num">1.35 kg</td><td class="num">70.2 MPa</td><td class="num">3.9</td></tr></tbody></table></div>
+    <div class="hw-work"><span>safety factor = stress where the aluminium starts to bend &divide; highest stress</span><span>6 mm, hard landing: 276 &divide; 70.2 &asymp; 3.9 &nbsp; normal landing: 276 &divide; 67.9 &asymp; 4.1</span><span>12 mm: 276 &divide; 23.3 &asymp; 11.8 &nbsp; and &nbsp; 276 &divide; 21.9 &asymp; 12.6</span><span>half the thickness, so half the mass: 2.70 &divide; 2 = 1.35 kg</span><span><b class="ans">half the weight, still almost 4 times stronger than needed</b></span></div>
     <span class="verdict">The claim holds: half the weight, with a safety factor of 3.9</span></div>
 
   <div class="fig rv"><div class="cap"><span class="no">Test 5</span><h3>Will it shake or fly apart?</h3></div>
@@ -256,6 +261,7 @@ button,select,input{font:inherit;color:inherit}
       <figure><img onerror="this.closest('figure').style.display='none'" src="img/fc-plate12-mode1.jpg" alt="FreeCAD window showing the first vibration mode of the carrier plate" loading="lazy" width="1400" height="778"><figcaption>The plate's first vibration shape, at 1,121 Hz.</figcaption></figure>
       <figure><img onerror="this.closest('figure').style.display='none'" src="img/fc-ring-stress.jpg" alt="FreeCAD window showing the stress in the spinning rotor ring" loading="lazy" width="1400" height="778"><figcaption>At 2,265 rpm the ring reaches 13.6 MPa. Working it out by hand gives 13.59 MPa, so the model agrees with the textbook formula.</figcaption></figure>
     </div>
+    <div class="hw-work"><span>wheel at half speed: 568 rpm &divide; 60 &asymp; 9.5 turns a second</span><span>plate shakes on its own at 1,121 Hz, and 1,121 &divide; 9.5 &asymp; 118 times faster</span><span>ring test speed: 2,265 &divide; 568 &asymp; 4 times working speed</span><span>spinning ring by hand: stress = density &times; spin speed&sup2; &times; radius&sup2; = 13.59 MPa</span><span>FreeCAD gave 13.6 MPa, and 18 &times; 13.6 &asymp; 245 MPa before the metal bends</span><span><b class="ans">no resonance, no risk of flying apart</b></span></div>
     <span class="verdict">The claim holds: a safety factor of 18 at four times working speed</span></div>
 
   <div class="fig rv"><div class="cap"><span class="no">Test 6</span><h3>Keeping the brake heat away from the motor</h3></div>
@@ -264,6 +270,7 @@ button,select,input{font:inherit;color:inherit}
       <figure><img onerror="this.closest('figure').style.display='none'" src="img/fc-heat-nospacer.jpg" alt="FreeCAD window showing the plate temperature after 30 minutes without a spacer" loading="lazy" width="1400" height="778"><figcaption>Without a spacer, the motor side of the plate reaches 92°C. FreeCAD shows temperatures in kelvin.</figcaption></figure>
       <figure><img onerror="this.closest('figure').style.display='none'" src="img/fc-heat-spacer.jpg" alt="FreeCAD window showing the plate temperature after 30 minutes with the insulating spacer" loading="lazy" width="1400" height="778"><figcaption>With the spacer, the motor side stays at 19.5°C.</figcaption></figure>
     </div>
+    <div class="hw-work"><span>hub held at 101&deg;C for 30 minutes</span><span>no spacer: motor side reaches 92&deg;C</span><span>with a 6 mm spacer: 19.5&deg;C</span><span>92 &minus; 19.5 = 72.5&deg;C cooler at the magnets</span><span><b class="ans">the spacer stays in the design</b></span></div>
     <span class="verdict changed">We changed the design because of this test</span></div>
 
   <div class="fig rv"><div class="cap"><span class="no">Sketches</span><h3>The updated parts</h3></div>
