@@ -18,6 +18,20 @@
     } }
   </script>
   <style>.dev-still{position:relative;background:radial-gradient(ellipse at 50% 42%,#1d4142,#071213 75%);border-radius:22px;box-shadow:0 24px 60px rgba(0,63,64,.25);overflow:hidden}.dev-still canvas{display:block;width:100%;aspect-ratio:4/3}.dev-still figcaption{position:absolute;left:18px;bottom:14px;font-size:.8rem;color:rgba(255,255,255,.72)}.work-text .btn{margin-top:14px}</style>
+  <style>
+.rig-fig{margin:0}.rig-fig img{display:block;width:100%;height:auto;border:1px solid #d8cfbe;background:#fafafa}.rig-fig figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
+.budget{background:#f3efe6;background-image:linear-gradient(#e4ddcf 1px,transparent 1px),linear-gradient(90deg,#e4ddcf 1px,transparent 1px);background-size:24px 24px;padding:80px 6vw;color:#1d2422}
+.budget-wrap{max-width:1000px;margin:0 auto}.budget .big{color:#14201e}
+.budget .hand2{font-family:"Caveat",cursive;font-weight:700;color:#d14a00;font-size:2rem;line-height:1;margin:0 0 6px}
+.budget-lead,.budget-note{color:#33403e;max-width:760px;line-height:1.6}.budget-note{font-size:.92rem;margin-top:14px}.budget-note a,.budget-tab a{color:#d14a00}
+.budget-scroll{overflow-x:auto}
+.budget-tab{width:100%;border-collapse:collapse;background:#fbf8f2;font-size:.95rem;margin-top:18px}
+.budget-tab th,.budget-tab td{border:1px solid #d8cfbe;padding:8px 12px;text-align:left;vertical-align:top}
+.budget-tab th{background:#ebe4d6;font-weight:600}
+.budget-tab td:nth-child(3){white-space:nowrap}
+.budget-tab .grp td{font-family:"Caveat",cursive;font-size:1.4rem;color:#23408e;background:#f6f1e7;padding-top:10px}
+.budget-tab .tot td{font-weight:700;background:#ebe4d6}
+</style>
 </head>
 <body class="inner">
 
@@ -73,7 +87,52 @@
     </div>
     <div class="work-row flip reveal">
       <div class="work-text"><span class="step-n">Test rig</span><h3>Proving it on a treadmill runway.</h3><p>A treadmill stands in for the runway. A rubber wheel with a steel flywheel is spun up by an Arduino-controlled motor through a one-way bearing, then dropped onto the belt. We log wheel speed and tread temperature on every drop, and compare no prespin with 50% and 70%.</p></div>
-      <div class="work-media rig-box"><span>Test rig photos coming soon</span></div>
+      <figure class="work-media rig-fig"><img src="img/rig-cad.jpg" alt="CAD model of the SpinTouch treadmill test rig" loading="lazy" width="1280" height="960" onerror="this.closest('figure').outerHTML='&lt;div class=&quot;work-media rig-box&quot;&gt;&lt;span&gt;Test rig photos coming soon&lt;/span&gt;&lt;/div&gt;'"><figcaption>Our CAD model of the treadmill test rig. Photos of the real build will go here as it comes together.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="budget">
+    <div class="budget-wrap">
+      <p class="hand2">what it costs</p>
+      <h2 class="big small">The test rig, part by part</h2>
+      <p class="budget-lead">Every price below comes from a real shop listing, checked on 28 December 2026 and including VAT wherever the shop shows it. Click a shop's name to open the listing.</p>
+      <div class="budget-scroll"><table class="budget-tab">
+        <tr><th>Part</th><th>How many</th><th>Price</th><th>Where</th></tr>
+        <tr class="grp"><td colspan="4">Mechanical</td></tr>
+        <tr><td>JGB37-520 6 V gear motor with encoder</td><td>1</td><td>US$16.95</td><td><a href="https://www.ebay.com/itm/325349454260" target="_blank" rel="noopener">eBay</a></td></tr>
+        <tr><td>HF0612 one-way needle clutch, 6 × 10 × 12 mm</td><td>1</td><td>£3.46</td><td><a href="https://www.simplybearings.co.uk/products/hf-0612-eu" target="_blank" rel="noopener">Simply Bearings</a></td></tr>
+        <tr><td>608-2RS bearings, 8 × 22 × 7 mm</td><td>2</td><td>£3.34</td><td><a href="https://uk.rs-online.com/web/p/ball-bearings/6189957" target="_blank" rel="noopener">RS Components</a></td></tr>
+        <tr><td>626-2RS bearing, 6 × 19 × 6 mm</td><td>1</td><td>£1.94</td><td><a href="https://uk.rs-online.com/web/p/products/6189913" target="_blank" rel="noopener">RS Components</a></td></tr>
+        <tr><td>GT2 closed timing belt, 220 × 6 mm</td><td>1</td><td>US$2.33</td><td><a href="https://www.robotshop.com/products/phidgets-220mm-gt2x6mm-timing-belt" target="_blank" rel="noopener">RobotShop</a></td></tr>
+        <tr><td>Rigid shaft coupling, 6 to 6 mm</td><td>1</td><td>£32.45</td><td><a href="https://uk.rs-online.com/web/p/rigid-couplings/0605975" target="_blank" rel="noopener">RS Components</a></td></tr>
+        <tr><td>8 mm silver steel rod, 333 mm</td><td>2</td><td>£8.06</td><td><a href="https://signetid.co.uk/silver-steel" target="_blank" rel="noopener">Signet</a></td></tr>
+        <tr><td>6 mm silver steel rod, 333 mm</td><td>1</td><td>£2.93</td><td><a href="https://signetid.co.uk/silver-steel" target="_blank" rel="noopener">Signet</a></td></tr>
+        <tr><td>8 mm shaft collars with set screws</td><td>bag of 3</td><td>£4.90</td><td><a href="https://uk.rs-online.com/web/p/shaft-collars/8236941" target="_blank" rel="noopener">RS Components</a></td></tr>
+        <tr><td>65 mm wheels with rubber tyres</td><td>2 pairs</td><td>£8.08</td><td><a href="https://www.digikey.co.uk/en/products/detail/sparkfun-electronics/13259/6163658" target="_blank" rel="noopener">DigiKey</a></td></tr>
+        <tr><td>5 × 2 mm neodymium disc magnets</td><td>1 pack</td><td>£7.56</td><td><a href="https://www.first4magnets.com/5mm-diameter-wide-magnets" target="_blank" rel="noopener">first4magnets</a></td></tr>
+        <tr><td>M8 × 80 bolt and nut</td><td>1</td><td>£1.26</td><td><a href="https://www.avsfencing.co.uk/m8-x-80mm-bzp-roofing-bolts-hex-nuts-i15020070" target="_blank" rel="noopener">AVS Fencing</a></td></tr>
+        <tr><td>Mild steel round bar, 100 × 25 mm, for the flywheel</td><td>1</td><td>£20.99</td><td><a href="https://www.ebay.co.uk/str/trevsmetals" target="_blank" rel="noopener">Trev&#x27;s Metals</a></td></tr>
+        <tr class="grp"><td colspan="4">Electronics</td></tr>
+        <tr><td>DFRduino Uno R3, Arduino compatible</td><td>1</td><td>£12.40</td><td><a href="https://thepihut.com/products/dfrduino-uno-r3-arduino-compatible" target="_blank" rel="noopener">The Pi Hut</a></td></tr>
+        <tr><td>USB A to B cable</td><td>1</td><td>£2.50</td><td><a href="https://thepihut.com/products/arduino-uno-rev-3" target="_blank" rel="noopener">The Pi Hut</a></td></tr>
+        <tr><td>L298N motor driver</td><td>1</td><td>£3.50</td><td><a href="https://thepihut.com/products/l298n-motor-stepper-driver" target="_blank" rel="noopener">The Pi Hut</a></td></tr>
+        <tr><td>Hall effect sensor module</td><td>1</td><td>£1.02</td><td><a href="https://pro.maplin.co.uk/products/hall-effect-magnetic-sensor-module" target="_blank" rel="noopener">Maplin</a></td></tr>
+        <tr><td>MLX90614 infrared temperature sensor</td><td>1</td><td>£16.62</td><td><a href="https://www.digikey.co.uk/en/products/detail/dfrobot/SEN0206/6579444" target="_blank" rel="noopener">DigiKey</a></td></tr>
+        <tr><td>Lever micro switch</td><td>1</td><td>£1.30</td><td><a href="https://thepihut.com/collections/maker-store/products/micro-switch-w-lever-2-terminal" target="_blank" rel="noopener">The Pi Hut</a></td></tr>
+        <tr><td>Holder for two 18650 cells, with switch</td><td>1</td><td>£1.33</td><td><a href="https://pro.maplin.co.uk/products/18650-x-2-enclosed-battery-holder-flying-leads" target="_blank" rel="noopener">Maplin</a></td></tr>
+        <tr><td>Samsung 18650 cells, 2600 mAh</td><td>2</td><td>£12.98</td><td><a href="https://overlander.co.uk/consumer-batteries/samsung-2600mah-3-7v-18650-li-ion-battery.html" target="_blank" rel="noopener">Overlander</a></td></tr>
+        <tr><td>Jumper wires, 120 pieces</td><td>1</td><td>£6.00</td><td><a href="https://thepihut.com/collections/jumper-wires" target="_blank" rel="noopener">The Pi Hut</a></td></tr>
+        <tr class="grp"><td colspan="4">Materials and fixings</td></tr>
+        <tr><td>18 mm plywood panel, 1220 × 610 mm</td><td>1</td><td>£21.19</td><td><a href="https://www.travisperkins.co.uk/plywood/18mm-x-1220mm-x-610mm-plywood-cut-panel/p/849649" target="_blank" rel="noopener">Travis Perkins</a></td></tr>
+        <tr><td>PETG filament, 1 kg</td><td>1</td><td>£17.00</td><td><a href="https://thepihut.com/products/ultra-blue-petg-filament-1-75mm-1kg" target="_blank" rel="noopener">The Pi Hut</a></td></tr>
+        <tr><td>M4 × 30 machine screws with nuts and washers</td><td>pack of 25</td><td>£2.50</td><td><a href="https://www.wickes.co.uk/Wickes-Pozi-Head-Machine-Screws-with-Nut+Washers---M4-x-30mm---Pack-of-25/p/310548" target="_blank" rel="noopener">Wickes</a></td></tr>
+        <tr><td>Ratchet straps, 5 m</td><td>pack of 2</td><td>£7.79</td><td><a href="https://www.screwfix.com/p/smith-locke-endless-ratchet-tie-downs-strap-5m-x-25mm-2-pack/885xt" target="_blank" rel="noopener">Screwfix</a></td></tr>
+        <tr class="grp"><td colspan="4">Testing</td></tr>
+        <tr><td>Infrared thermometer, −50 to 550 °C</td><td>1</td><td>£38.11</td><td><a href="https://cpc.farnell.com/draper-tools/it12-1b/infrared-thermometer/dp/IN08782" target="_blank" rel="noopener">CPC</a></td></tr>
+        <tr><td>Pocket scale reading to 0.01 g</td><td>1</td><td>£9.99</td><td><a href="https://homehardwaredirect.co.uk/product/kingavon-digital-pocket-scale" target="_blank" rel="noopener">Home Hardware Direct</a></td></tr>
+        <tr class="tot"><td>Total</td><td></td><td>£249.20 + US$19.28</td><td></td></tr>
+      </table></div>
+      <p class="budget-note">Still to price: the release pin with its pull ring, two steel weight discs, a few M3 and wood screws, and superglue. The rigid coupling is the most expensive small part, so it is the first one we will try to find cheaper. We borrow the treadmill and use the school's 3D printer and lathe. The <a href="https://conrad.spacecenter.org/the-challenge/rules-and-regulations/" target="_blank" rel="noopener">Conrad Challenge Innovation Stage fee</a> of $499 per team is on top of this.</p>
     </div>
   </section>
 
