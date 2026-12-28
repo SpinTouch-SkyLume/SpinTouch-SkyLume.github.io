@@ -236,7 +236,7 @@ const thr = new THREE.InstancedMesh(lampG, grnMat, 24); { const m = new THREE.Ma
 const rabbit = []; for (let i = 0; i < 18; i++) { const l = new THREE.Mesh(lampG, new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 1).multiplyScalar(2), toneMapped: false })); l.scale.setScalar(1.6); l.position.set(-400 - i * 30, 1.2, 0); scene.add(l); rabbit.push(l); }
 
 /* ---------- airport scenery ---------- */
-{ const bm = new THREE.MeshStandardMaterial({ color: 0xa9b3b7, roughness: .6, metalness: .2 }), glass = new THREE.MeshStandardMaterial({ color: 0x18303a, roughness: .1, metalness: .8, emissive: 0xffc070, emissiveIntensity: .35 });
+if (false) { const bm = new THREE.MeshStandardMaterial({ color: 0xa9b3b7, roughness: .6, metalness: .2 }), glass = new THREE.MeshStandardMaterial({ color: 0x18303a, roughness: .1, metalness: .8, emissive: 0xffc070, emissiveIntensity: .35 });
   for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(90 + i * 10, 16 + (i % 3) * 7, 55), i % 2 ? bm : glass); b.position.set(150 + i * 230, 8 + (i % 3) * 3.5, 330 + (i % 2) * 40); b.castShadow = b.receiveShadow = true; scene.add(b); }
   const tw = new THREE.Mesh(new THREE.CylinderGeometry(4, 6, 55, 16), bm); tw.position.set(820, 27, 320); scene.add(tw);
   const cab = new THREE.Mesh(new THREE.CylinderGeometry(9, 7, 8, 16), glass); cab.position.set(820, 58, 320); scene.add(cab); }
@@ -391,7 +391,7 @@ const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uSun: { val
         c0 = .5 * (texture2D(tDiffuse, uv + dir).rgb + texture2D(tDiffuse, uv - dir).rgb); }
       col = c0;
       // a little motion blur along the camera's movement, only while it moves fast
-      if (length(uVel) > .001) { vec3 m = col; for (int i = 1; i < 5; i++) m += texture2D(tDiffuse, uv - uVel * (float(i) / 4. - .5)).rgb; col = m / 5.; }
+      if (false) { vec3 m = col; for (int i = 1; i < 5; i++) m += texture2D(tDiffuse, uv - uVel * (float(i) / 4. - .5)).rgb; col = m / 5.; }
       // light shafts from the sun, only when it is on screen
       if (uSunVis > .01) { vec2 d = (uv - uSun) / 16. * .9; vec2 c = uv; float ill = 1.; vec3 gr = vec3(0.);
         for (int i = 0; i < 16; i++) { c -= d; vec3 s = texture2D(tDiffuse, clamp(c, 0., 1.)).rgb; gr += min(s * max(lum(s) - 9., 0.), vec3(4.)) * ill; ill *= .9; }
@@ -508,8 +508,8 @@ function frame(trace, t, dt) {
   lastT = t; smokeM.uniforms.uT.value = t; smokeM.uniforms.uScale.value = innerHeight * 1.2;
   // landing lights on, rabbit lights flashing, strobes
   const front = camMode === 'low' ? .35 : 1; beamMat.uniforms.uI.value = .8 * front; spot.intensity = 600 * front; landLamps.forEach(l => l.material.color.setRGB(1, .95, .85).multiplyScalar(14 * front));
-  idle += dt; navLights[2].visible = (idle % 1.3) < .07; navLights[3].visible = (idle % 1) < .5;
-  rabbit.forEach((l, i) => { l.visible = (rabbit.length - 1 - i) === (((idle * 2) % 1) * rabbit.length | 0); });
+  idle += dt; navLights[2].visible = false; navLights[3].visible = (idle % 2.4) < 1.2;
+  rabbit.forEach(l => { l.visible = false; });
   // camera, with the sideways movement kept honest: we follow along the runway only
   const P = plane.position, c = CAMS[camMode](P, t);
   camera.up.set(...(c.up || [0, 1, 0])); camera.position.set(...c.p); camera.lookAt(tmp.set(...c.l)); if (camera.fov !== c.fov) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
@@ -528,7 +528,7 @@ new ResizeObserver(resize).observe(canvas); resize();
 let noWet = false, shT = -99, shCam = '', shTick = 0, tier = 0; const fts = []; let lastF = performance.now();
 // dynamic resolution: aim for a smooth 60 fps by nudging the render size up or down a little at a time
 const DR = { max: renderer.getPixelRatio(), min: Math.min(renderer.getPixelRatio(), .55), cur: renderer.getPixelRatio(), seen: 0 };
-function dynRes(ft) { if (++DR.seen < 60) return; fts.push(ft); if (fts.length < 40) return; fts.sort((a, b) => a - b); const med = fts[fts.length >> 1], p90 = fts[Math.floor(fts.length * .9)]; fts.length = 0;
+function dynRes(ft) { if (++DR.seen < 60 || DR.seen > 420) return; fts.push(ft); if (fts.length < 40) return; fts.sort((a, b) => a - b); const med = fts[fts.length >> 1], p90 = fts[Math.floor(fts.length * .9)]; fts.length = 0;
   let n = DR.cur; if (med > 1 / 52 || p90 > 1 / 36) n = Math.max(DR.min, DR.cur - (med > 1 / 40 ? .15 : .08)); 
   if (Math.abs(n - DR.cur) > .01) { DR.cur = n; renderer.setPixelRatio(n); resize(); } }
 function adapt() { const now = performance.now(), d = (now - lastF) / 1000; lastF = now; if (d < .25 && !document.hidden) dynRes(d); }
@@ -536,7 +536,7 @@ try { renderer.compile(scene, camera); } catch (e) {}
 window.__S = { renderer, composer, cloudPass, bloom, lens, DR, wet };
 window.Stage = {
   frame: (trace, t, dt) => { frame(trace, t, dt);
-    renderer.shadowMap.needsUpdate = t !== shT || camMode !== shCam || (++shTick % 30 === 0); shT = t; shCam = camMode;   // shadows: every other frame while moving   // shadows only redrawn when the aircraft moves
+    renderer.shadowMap.needsUpdate = t !== shT || camMode !== shCam || false; shT = t; shCam = camMode;   // shadows: every other frame while moving   // shadows only redrawn when the aircraft moves
     composer.render(); adapt(); },
   set: o => { if (o.wet != null) wetOn = o.wet; if (o.cam) camMode = o.cam; if (o.mag != null) mag = o.mag; if (o.works) worksMask = o.works; if (o.prespin != null) prespin = o.prespin; },
   reset: resetRun, lowGPU,

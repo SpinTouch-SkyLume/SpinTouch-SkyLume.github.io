@@ -28,7 +28,8 @@ button,select,input{font:inherit;color:inherit}
 #stage3d{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero .veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,9,11,.72) 0,rgba(5,9,11,.15) 42%,transparent 60%),linear-gradient(0deg,rgba(5,9,11,.75) 0,transparent 26%)}
 .hero .wait{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:#93a6a3;transition:opacity .8s}
-.ready .hero .wait{opacity:0}
+.hero .wait{pointer-events:none}.hero .wait button{pointer-events:auto}.ready .hero .wait{opacity:0;visibility:hidden}
+.tele{position:absolute;left:24px;bottom:150px;width:min(360px,calc(100% - 48px));background:rgba(9,18,20,.86);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px 14px}@media(max-width:860px){.tele{position:static;margin:10px 16px;width:auto}}.tele h4{font-size:12px;color:#93a6a3;font-weight:600;margin:0 0 6px}.tele dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:0;font-size:12px}.tele dt{color:#93a6a3}.tele dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;color:#e9efe9}
 .hero .tl{position:absolute;left:24px;top:22px;max-width:min(560px,60vw)}
 .hero .brand{font:800 17px Outfit}.hero .brand b{color:var(--or)}
 .hero h1{font-size:clamp(22px,2.7vw,36px);margin-top:14px;text-shadow:0 4px 30px rgba(0,0,0,.5)}
@@ -76,6 +77,7 @@ button,select,input{font:inherit;color:inherit}
     <p class="lede">This is a single A320 touchdown, worked out separately for each of the four main wheels. You can choose which motors fail, switch between cameras and drag the slider to move back and forth through the first three seconds on the runway.</p>
   </div>
   <div class="cams" id="cams"></div>
+  <div class="tele"><h4>Live readout of the aircraft</h4><dl id="tele"></dl></div>
   <div class="bar3">
     <button class="tbtn" id="go" aria-label="Play touchdown"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 3l12 7-12 7z"/></svg></button>
     <div class="scrub"><input id="scrub" type="range" min="-1200" max="3000" value="-1200" aria-label="Time"></div>
@@ -375,7 +377,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px;c
 </script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script type="module" src="sim-stage.js?v=2712b"></script>
+<script type="module" src="sim-stage.js?v=2812a"></script>
 <script>
 {
 const S = window.SpinSim;
@@ -554,7 +556,11 @@ function update() {
 /* ---------- playback: one loop only, time never runs backwards, errors never kill it ---------- */
 function sampleAt(tt) { const tr = res.trace; return tr[Math.max(0, Math.min(tr.length - 1, Math.round(tt / (tr[1].t - tr[0].t))))]; }
 function partialHeat(i, tt) { let h = 0; const tr = res.trace; for (let k = 1; k < tr.length && tr[k].t <= tt; k++) { const p = tr[k]; h += Math.abs(p.fx[i]) * Math.max(0, p.V * (1 - p.w[i])) * (p.t - tr[k - 1].t); } return h / 1000; }
+let teleHTML = '';
 function hud() {
+  { const s0 = t < 0 ? null : sampleAt(t), a = s0 || res.trace[0], f = (v, d, u) => (v < -1e-9 ? '−' : v > 1e-9 ? '+' : '') + Math.abs(v).toFixed(d) + u, drag = s0 ? s0.fx.reduce((x, y) => x + Math.abs(y), 0) / 1000 : 0;
+    const rows = [['Phase', !s0 ? 'Still in the air' : t < .35 ? 'Touching down' : 'Rolling out'], ['Speed', (a.V * 1.944).toFixed(0) + ' kt (' + a.V.toFixed(1) + ' m/s)'], ['Distance since touchdown', s0 ? s0.X.toFixed(1) + ' m' : '0.0 m'], ['Sideways drift', s0 ? f(s0.Y, 2, ' m') : '0.00 m'], ['Nose heading change', s0 ? f(s0.psi, 2, '°') : '0.00°'], ['Turn rate of the nose', s0 ? f(s0.r, 2, '°/s') : '0.00°/s'], ['Wing roll', s0 ? f(s0.roll, 2, '°') : '0.00°'], ['Total drag on the tyres', drag.toFixed(0) + ' kN']];
+    const h = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join(''); if (h !== teleHTML) { teleHTML = h; $('tele').innerHTML = h; } }
   $('clock').textContent = 't = ' + (t < 0 ? '−' : '') + Math.abs(t).toFixed(2) + ' s'; $('scrub').value = Math.round(t * 1000);
   const s = t < 0 ? null : sampleAt(t), sc = SC.find(c => c.id === st.sc);
   for (let i = 0; i < 4; i++) { const w = s ? s.w[i] : sc.work[i] * st.pre, g = $('wg' + i);
@@ -568,7 +574,7 @@ function tick(now) {
   let sdt = 0;
   if (playing) { const sp = st.slow ? (t < -.25 ? .5 : t < .35 ? .07 : .4) : 1; sdt = dt * sp; t = Math.min(3, t + sdt); if (t >= 3) pause(); }
   // paused: nothing moves but the lights and clouds, so draw every third frame
-  if (stage && heroVisible && document.visibilityState === 'visible' && (playing || ++idleN % 3 === 0)) { try { stage.frame(res.trace, t, sdt); } catch (e) { console.error(e); } }
+  if (stage && heroVisible && document.visibilityState === 'visible' && true) { try { stage.frame(res.trace, t, sdt); } catch (e) { console.error(e); } }
   hud();
 }
 function startLoop() { loopId++; last = performance.now(); tick(last); }

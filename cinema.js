@@ -155,7 +155,7 @@ const thr = new THREE.InstancedMesh(lampG, grnMat, 24); { const m = new THREE.Ma
 const rabbit = []; for (let i = 0; i < 18; i++) { const l = new THREE.Mesh(lampG, new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 1).multiplyScalar(2), toneMapped: false })); l.scale.setScalar(1.6); l.position.set(-400 - i * 30, 1.2, 0); scene.add(l); rabbit.push(l); }
 
 /* ---------- airport scenery ---------- */
-{ const bm = new THREE.MeshStandardMaterial({ color: 0xa9b3b7, roughness: .6, metalness: .2 }), glass = new THREE.MeshStandardMaterial({ color: 0x18303a, roughness: .1, metalness: .8, emissive: 0xffc070, emissiveIntensity: .35 });
+if (false) { const bm = new THREE.MeshStandardMaterial({ color: 0xa9b3b7, roughness: .6, metalness: .2 }), glass = new THREE.MeshStandardMaterial({ color: 0x18303a, roughness: .1, metalness: .8, emissive: 0xffc070, emissiveIntensity: .35 });
   for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(90 + i * 10, 16 + (i % 3) * 7, 55), i % 2 ? bm : glass); b.position.set(150 + i * 230, 8 + (i % 3) * 3.5, 330 + (i % 2) * 40); b.castShadow = b.receiveShadow = true; scene.add(b); }
   const tw = new THREE.Mesh(new THREE.CylinderGeometry(4, 6, 55, 16), bm); tw.position.set(820, 27, 320); scene.add(tw);
   const cab = new THREE.Mesh(new THREE.CylinderGeometry(9, 7, 8, 16), glass); cab.position.set(820, 58, 320); scene.add(cab); }
@@ -325,7 +325,7 @@ const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uSun: { val
         c0 = .5 * (texture2D(tDiffuse, uv + dir).rgb + texture2D(tDiffuse, uv - dir).rgb); }
       col = c0;
       // a little motion blur along the camera's movement, only while it moves fast
-      if (length(uVel) > .001) { vec3 m = col; for (int i = 1; i < 5; i++) m += texture2D(tDiffuse, uv - uVel * (float(i) / 4. - .5)).rgb; col = m / 5.; }
+      if (false) { vec3 m = col; for (int i = 1; i < 5; i++) m += texture2D(tDiffuse, uv - uVel * (float(i) / 4. - .5)).rgb; col = m / 5.; }
       // light shafts from the sun, only when it is on screen
       if (uSunVis > .01) { vec2 d = (uv - uSun) / 16. * .9; vec2 c = uv; float ill = 1.; vec3 gr = vec3(0.);
         for (int i = 0; i < 16; i++) { c -= d; vec3 s = texture2D(tDiffuse, clamp(c, 0., 1.)).rgb; gr += min(s * max(lum(s) - 9., 0.), vec3(4.)) * ill; ill *= .9; }
@@ -359,8 +359,8 @@ function frame(p, dt) {
   glowMat.color.setRGB(1, .35, .05).multiplyScalar(seg(p, .52, .6) * 3.5 * (1 - seg(p, .74, .8)));
   // landing lights + beams, strobe
   const ll = seg(p, .36, .42); beamMat.uniforms.uI.value = ll * 1.1; spot.intensity = ll * 900; landLamps.forEach(l => l.material.color.setRGB(1, .95, .85).multiplyScalar(ll * 30));
-  const sOn = (idle % 1.3) < .07; navLights[2].visible = sOn; navLights[3].visible = (idle % 1.0) < .5;
-  rabbit.forEach((l, i) => { const on = ((idle * 2) % 1) * rabbit.length | 0; l.visible = (rabbit.length - 1 - i) === on; });
+  navLights[2].visible = false; navLights[3].visible = (idle % 2.4) < 1.2;
+  rabbit.forEach(l => { l.visible = false; });
   // GPU smoke: scrubbed by scroll in slow motion around touchdown
   const age = (p - .72) * 60; smokeMat.uniforms.uAge.value = p > .719 ? age : -1; smokeMat.uniforms.uAmount.value = .16; smokeMat.uniforms.uOrigin.value.set(TD - 1.4, .05, 3.8);
   smokeMat.uniforms.uScale.value = innerHeight * 1.3;
@@ -412,7 +412,7 @@ const fpsLog = []; let tier = 0, lastT0 = performance.now(), noWet = false;
 let settle = 0, skip = false, shadowP = -1, shadowTick = 0;
 // dynamic resolution: aim for a smooth 60 fps by nudging the render size up or down a little at a time
 const DR = { max: renderer.getPixelRatio(), min: Math.min(renderer.getPixelRatio(), .55), cur: renderer.getPixelRatio(), seen: 0 };
-function dynRes(ft) { if (++DR.seen < 60) return; fpsLog.push(ft); if (fpsLog.length < 40) return; fpsLog.sort((a, b) => a - b); const med = fpsLog[fpsLog.length >> 1], p90 = fpsLog[Math.floor(fpsLog.length * .9)]; fpsLog.length = 0;
+function dynRes(ft) { if (++DR.seen < 60 || DR.seen > 420) return; fpsLog.push(ft); if (fpsLog.length < 40) return; fpsLog.sort((a, b) => a - b); const med = fpsLog[fpsLog.length >> 1], p90 = fpsLog[Math.floor(fpsLog.length * .9)]; fpsLog.length = 0;
   let n = DR.cur; if (med > 1 / 52 || p90 > 1 / 36) n = Math.max(DR.min, DR.cur - (med > 1 / 40 ? .15 : .08)); 
   if (Math.abs(n - DR.cur) > .01) { DR.cur = n; renderer.setPixelRatio(n); resize(); } }
 function loop(now) { const dt = Math.min(.05, (now - lastT) / 1000);
