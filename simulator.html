@@ -90,7 +90,7 @@ button,select,input{font:inherit;color:inherit}
     <div class="row"><label for="pre">Prespin <b id="preV">50%</b></label><input id="pre" type="range" min="0" max="90" step="5" value="50"></div>
     <div class="row"><label>Runway</label><div class="seg" id="surf"><button aria-pressed="true" data-v="dry">Dry</button><button aria-pressed="false" data-v="wet">Wet</button></div></div>
     <div class="row"><label>Pilot uses rudder</label><div class="seg" id="pil"><button aria-pressed="true" data-v="1">On</button><button aria-pressed="false" data-v="0">Off</button></div></div>
-    <div class="row"><label for="mag">Sideways motion shown <b id="magV">×40</b></label><input id="mag" type="range" min="1" max="100" value="40"></div>
+    <div class="row"><label for="mag">Sideways motion shown <b id="magV">×10</b></label><input id="mag" type="range" min="1" max="100" value="10"></div>
     <div class="wheels" id="wheels"></div>
     <p class="honest">The turning and sideways drift are exaggerated on screen so that you can actually see them. This simulator runs our own simplified model in your browser, so its numbers are best for comparing one case with another. The figures we quote across the site were checked separately in Project Chrono and FreeCAD, and you can see those results <a href="#tests" style="color:#ffb88a">further down this page</a>.</p>
   </aside>
@@ -392,10 +392,10 @@ const SC = [
 const CAM = [['chase', 'Chase'], ['wheels', 'Wheels close up'], ['side', 'Side'], ['above', 'From above'], ['low', 'Runway level']];
 const WN = ['Left outer', 'Left inner', 'Right inner', 'Right outer'], WS = ['L out', 'L in', 'R in', 'R out'];
 const WC = ['#d14a00', '#f08a4b', '#1d7f81', '#5fb8b8'], INK = '#1d2422', MUTE = '#6b6453', GRID = '#e8e1d3';
-const st = { sc: 'oneSide', pre: 0.5, surface: 'dry', pilot: true, mag: 40, slow: true, cam: 'chase' };
-try { Object.assign(st, JSON.parse(localStorage.getItem('spinsim3') || '{}')); } catch (e) {}
+const st = { sc: 'all', pre: 0.5, surface: 'dry', pilot: true, mag: 10, slow: true, cam: 'chase' };
+try { Object.assign(st, JSON.parse(localStorage.getItem('spinsim4') || '{}')); } catch (e) {}
 const $ = id => document.getElementById(id);
-const save = () => { try { localStorage.setItem('spinsim3', JSON.stringify(st)); } catch (e) {} };
+const save = () => { try { localStorage.setItem('spinsim4', JSON.stringify(st)); } catch (e) {} };
 const opts = (s, extra) => Object.assign({ prespin: s.work.map(w => w * st.pre), delayRight: s.delayRight || 0, surface: st.surface, pilot: st.pilot }, extra);
 let res = null, all = {}, t = -1.2, playing = false, last = 0, stage = null, loopId = 0, idleN = 0;
 
