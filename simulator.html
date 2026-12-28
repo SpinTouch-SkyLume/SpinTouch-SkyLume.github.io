@@ -29,7 +29,7 @@ button,select,input{font:inherit;color:inherit}
 .hero .veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,9,11,.72) 0,rgba(5,9,11,.15) 42%,transparent 60%),linear-gradient(0deg,rgba(5,9,11,.75) 0,transparent 26%)}
 .hero .wait{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:#93a6a3;transition:opacity .8s}
 .hero .wait{pointer-events:none}.hero .wait button{pointer-events:auto}.ready .hero .wait{opacity:0;visibility:hidden}
-.tele{position:absolute;left:24px;bottom:150px;width:min(360px,calc(100% - 48px));background:rgba(9,18,20,.86);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px 14px}@media(max-width:860px){.tele{position:static;margin:10px 16px;width:auto}}.side,.scen button,.seg,.cams button,.chip,.tele,.wh,.tests .verdict{border-radius:0!important}.tele h4{font-size:12px;color:#93a6a3;font-weight:600;margin:0 0 6px}.tele dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:0;font-size:12px}.tele dt{color:#93a6a3}.tele dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;color:#e9efe9}
+.tele{position:absolute;left:24px;bottom:150px;width:min(360px,calc(100% - 48px));background:rgba(9,18,20,.86);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px 14px}@media(max-width:860px){.tele{position:static;margin:10px 16px;width:auto}}.ftab{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 10px;background:#fbf8f2}.ftab th,.ftab td{border:1px solid #d8cfbe;padding:8px 10px;text-align:left}.ftab th{background:#ebe4d6;font-weight:600}.failbox{margin-bottom:26px}.side,.scen button,.seg,.cams button,.chip,.tele,.wh,.tests .verdict{border-radius:0!important}.tele h4{font-size:12px;color:#93a6a3;font-weight:600;margin:0 0 6px}.tele dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:0;font-size:12px}.tele dt{color:#93a6a3}.tele dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;color:#e9efe9}
 .hero .tl{position:absolute;left:24px;top:22px;max-width:min(560px,60vw)}
 .hero .brand{font:800 17px Outfit}.hero .brand b{color:var(--or)}
 .hero h1{font-size:clamp(22px,2.7vw,36px);margin-top:14px;text-shadow:0 4px 30px rgba(0,0,0,.5)}
@@ -133,6 +133,17 @@ button,select,input{font:inherit;color:inherit}
   <p class="hand rv" style="margin:0">our working</p>
   <h2 class="rv">What the numbers say</h2>
   <p class="intro rv">Every figure here comes from the same model that drives the 3D view. Where we were unsure of a value, we didn't pick one and hope. We ran the landing hundreds of times across the whole range and looked at what changed.</p>
+
+  <div class="fig rv failbox"><div class="cap"><span class="no">Fig. 0</span><h3>What a motor failure really does</h3></div>
+    <p class="what">The 3D view above stretches the sideways movement so that you can see it. These are the real values from the same model for the first three seconds after touchdown, with SpinTouch set to 50% prespin.</p>
+    <div class="scroll"><table class="ftab"><tr><th>What happens</th><th>Nose heading change</th><th>Sideways drift</th><th>Wing tilt</th><th>Fastest turn</th></tr>
+    <tr><td>Whole left side failed, pilot uses rudder</td><td>0.17&deg;</td><td>about 10 cm</td><td>0&deg;</td><td>0.29&deg;/s</td></tr>
+    <tr><td>Whole left side failed, no rudder</td><td>0.24&deg;</td><td>about 35 cm</td><td>0&deg;</td><td>0.29&deg;/s</td></tr>
+    <tr><td>One wheel failed, pilot uses rudder</td><td>0.09&deg;</td><td>about 6 cm</td><td>0&deg;</td><td>0.16&deg;/s</td></tr>
+    <tr><td>Normal crosswind landing today</td><td>0.13&deg;</td><td>about 5 cm</td><td>3.0&deg;</td><td>0.58&deg;/s</td></tr></table></div>
+    <p class="what">The wings stay level when a motor fails because both main legs still touch down together. Only the crosswind landing puts one side down first, which is where the tilt comes from.</p>
+    <p class="hand">10 cm on a 45 m wide runway is about the width of a hand</p></div>
+
 
   <div class="figrow">
     <div class="fig rv"><div class="cap"><span class="no">Fig. 1</span><h3>Wheels catching up with the runway</h3></div>

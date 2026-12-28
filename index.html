@@ -18,6 +18,25 @@
       "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
     } }
   </script>
+<style>
+.paper{background:#f3efe6;color:#1d2422;background-image:linear-gradient(#e4ddcf 1px,transparent 1px),linear-gradient(90deg,#e4ddcf 1px,transparent 1px);background-size:24px 24px}
+.hand2{font-family:"Caveat",cursive;font-weight:700;color:#d14a00;font-size:1.7rem;line-height:1;margin:0 0 6px}
+.mission{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center;padding:90px 6vw}
+.mission figure{margin:0}.mission img{display:block;width:100%;height:auto;border:1px solid #d8cfbe}
+.mission figcaption,.why figcaption{font-size:.8rem;color:#6b6453;margin-top:6px}.mission figcaption a,.why figcaption a{color:inherit}
+.mission h2{font-family:"Outfit";font-weight:500;font-size:clamp(1.6rem,2.6vw,2.3rem);line-height:1.15;color:#14201e;margin:0 0 16px}
+.mission p{color:#33403e;font-size:1.05rem;line-height:1.6}
+.why{padding:90px 6vw}.why .big{color:#14201e}
+.why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.why-panel{background:#fbf8f2;border:1px solid #d8cfbe;padding:26px 28px}
+.why-panel h3{font-family:"Caveat",cursive;font-weight:700;font-size:2.2rem;line-height:1;color:#d14a00;margin:0 0 10px}
+.why-panel p{color:#26302e;line-height:1.6}
+.why-panel figure{margin:0 0 16px}.why-panel img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid #d8cfbe}
+.working{font-family:"Caveat",cursive;font-size:1.45rem;line-height:1.35;color:#23408e;margin:14px 0 6px;padding-left:14px;border-left:2px solid #c9bfa9}
+.working span{display:block}.working .ans{color:#d14a00;font-weight:700}
+.src-line{font-size:.82rem;color:#6b6453!important;margin-top:8px}.src-line a{color:#d14a00}
+@media(max-width:900px){.mission,.why-grid{grid-template-columns:minmax(0,1fr)}.mission{gap:24px;padding:60px 5vw}.why{padding:60px 5vw}}
+</style>
 </head>
 <body class="home">
 
@@ -106,7 +125,14 @@
     </div>
   </section>
 
-  <section class="device" id="device">
+  <section class="mission paper" id="mission">
+<figure><img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Airbus_A320_N632VA_landing_at_Las_Vegas_Oct_2010_%285129831239%29.jpg" alt="An Airbus A320 touching down, with white smoke coming off its skidding main wheels" loading="lazy" width="1280" height="853"><figcaption>An A320 touching down today, with smoke from the skidding tyres. Photo: Eddie Maloney, <a href="https://commons.wikimedia.org/wiki/File:Airbus_A320_N632VA_landing_at_Las_Vegas_Oct_2010_(5129831239).jpg" target="_blank" rel="noopener">CC BY-SA 2.0</a></figcaption></figure>
+<div><p class="hand2">our mission</p>
+<h2>Our mission is to stop the skid at every landing, so tyres last longer, runways stay cleaner and the smoke at touchdown disappears.</h2>
+<p>Every landing today burns a little rubber into the air around airports, and the industry has spent decades cleaning up after it. SpinTouch tackles the problem at its cause, with a small electric motor that has each wheel already rolling before it meets the runway.</p></div>
+</section>
+
+<section class="device" id="device">
     <div class="stage">
       <canvas id="deviceCanvas"></canvas>
       <div class="caption" id="dCap">
@@ -145,7 +171,34 @@
     <p class="note">Each figure was checked in FreeCAD or Project Chrono, or comes from published research. <a href="simulator.html#tests">See the tests and screenshots</a>. Our treadmill rig is being built for physical data.</p>
   </section>
 
-  <style>@media (min-width: 1101px) { .next-band2 { grid-template-columns: repeat(4, 1fr); } }</style>
+  <section class="why paper" id="why">
+<p class="hand2">the case for it</p>
+<h2 class="big small">Why it's worth building</h2>
+<div class="why-grid">
+<article class="why-panel"><figure><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/EasyJet_Airbus_A320-214_%28G-EZTM%29_landing_at_Bristol_Airport%2C_July_2024.jpg/1280px-EasyJet_Airbus_A320-214_%28G-EZTM%29_landing_at_Bristol_Airport%2C_July_2024.jpg" alt="An easyJet Airbus A320 landing at Bristol Airport" loading="lazy" width="1280" height="960"><figcaption>An easyJet A320 landing at Bristol Airport. Photo: Captain Galaxy, <a href="https://commons.wikimedia.org/wiki/File:EasyJet_Airbus_A320-214_(G-EZTM)_landing_at_Bristol_Airport,_July_2024.jpg" target="_blank" rel="noopener">CC BY 4.0</a></figcaption></figure>
+<h3>Who it's for</h3>
+<p>Our first customers are short-haul and cargo airlines, whose aircraft land several times a day and wear tyres out fastest. Many airlines lease their tyres from makers such as Michelin and Goodyear and pay per landing, which makes tyre makers natural partners, because longer tread life goes straight into their contracts. After that comes every airline flying the A320 and 737 families, the most common airliners in the world.</p></article>
+<article class="why-panel"><h3>The numbers</h3>
+<p>The average A320 makes about 1,700 landings a year, and a main tyre lasts 300 to 450 of them, so each aircraft goes through around 18 main tyres every year. Published research puts between a quarter and a third of all tyre wear in the skid at touchdown, and shows that this wear falls with the square of the speed gap. Spinning the wheels up to half speed removes about three quarters of that skid wear. That could make each tyre last 25% to 38% longer and save four to five tyres per aircraft every year. These are estimates from published studies, and our treadmill tests will measure the real figure.</p>
+<div class="working" aria-label="Our working">
+<span>4.73 landings a day &times; 365 &asymp; 1,730 landings a year</span>
+<span>4 main tyres &times; 1,730 &divide; 375 landings each &asymp; 18 tyres a year</span>
+<span>skid share of all tyre wear = 27% to 37%</span>
+<span>half the speed gap &rarr; (&frac12;)&sup2; = &frac14; of the skid wear, so 75% less</span>
+<span>new wear = 1 &minus; 0.75 &times; (0.27 to 0.37) = 0.80 to 0.72</span>
+<span>tyre life &times; 1 &divide; 0.80 = 1.25 &nbsp;to&nbsp; 1 &divide; 0.72 = 1.38</span>
+<span>18 &divide; 1.25 &asymp; 14.7 &nbsp; and &nbsp; 18 &divide; 1.38 &asymp; 13.3</span>
+<span class="ans">about 4 to 5 fewer main tyres per aircraft per year</span>
+</div>
+<p class="src-line">Sources: Airbus fleet figures, Air Canada via Jalopnik, Mahjouri, Shabani and Skote (2022), Alroqi and Wang (2015). <a href="research.html">See them on our Research page</a>.</p></article>
+<article class="why-panel"><h3>Protecting it</h3>
+<p>Patents for pre-spinning aircraft wheels go back to the 1940s, so we don't claim the idea itself. What we will protect is our own design: our control method, and the way the motor and clutch fit beside the brake. Before filing, we plan a professional prior-art search, and our controller tuning will stay a trade secret. In aviation, the strongest protection is certification itself, because competitors need years to catch up with the first approved system.</p></article>
+<article class="why-panel"><h3>What's next</h3>
+<p>First, we finish our treadmill test rig and compare real touchdowns with our simulations. Next comes a full-size hub prototype tested with a university lab. Then a pilot on a few aircraft with a partner airline, counting landings per tyre before and after. Certification follows, together with a wheel and brake supplier such as Safran or Collins Aerospace.</p></article>
+</div>
+</section>
+
+<style>@media (min-width: 1101px) { .next-band2 { grid-template-columns: repeat(4, 1fr); } }</style>
   <section class="next-band2">
     <a class="next-card2" href="how-it-works.html"><small>next</small><span>How it works</span><p>Every part, and one landing step by step.</p></a>
     <a class="next-card2" href="simulator.html"><small>try</small><span>Simulator &amp; tests</span><p>Land an A320 yourself, then see every number checked in FreeCAD and Chrono.</p></a>
