@@ -224,3 +224,14 @@ body.inner .team, body.inner .contact { padding-top: 80px; }
 /* our own work on the Research page, written up the same way */
 .work-text h3 { font-family: "Caveat", cursive; font-weight: 700 !important; font-size: 2.5rem; line-height: 1; color: #d14a00; }
 @media (max-width: 700px) { .caption h2 { font-size: 1.8rem; } }
+
+/* ---------- see-through outlines instead of filled boxes ---------- */
+.caption { background: rgba(6,18,20,.16) !important; background-image: none !important; border: 1px solid rgba(255,255,255,.6) !important; box-shadow: none !important; color: #fff; }
+.caption .cap-step { color: #ffc49a; }
+.caption h2 { color: #ff8a3d; text-shadow: 0 2px 10px rgba(0,0,0,.55); }
+.caption p { color: #eef5f4; text-shadow: 0 1px 6px rgba(0,0,0,.75); }
+.part-list li { background: transparent !important; border: 1px solid rgba(0,95,96,.3); box-shadow: none !important; }
+.stat-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; align-self: center; }
+.stat-strip div { background: none !important; border: 0 !important; border-left: 2px solid var(--orange-1) !important; padding: 4px 18px !important; box-shadow: none !important; }
+.stat-strip b { font-size: 2rem; }
+@media (max-width: 700px) { .stat-strip { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
