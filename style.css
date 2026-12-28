@@ -202,3 +202,25 @@ body.inner .team, body.inner .contact { padding-top: 80px; }
 .stat-strip div { background: #fff; border-radius: 18px; padding: 20px 24px; box-shadow: 0 12px 34px rgba(0,95,96,.1); border-left: 6px solid var(--orange-1); }
 .stat-strip b { display: block; font: 800 1.7rem "Outfit"; color: var(--orange-1); }
 .stat-strip span { color: var(--muted); }
+
+/* ---------- finishing pass: square boxes, lighter headings, our "workings" handwriting ---------- */
+.btn, .nav-cta, .caption, .ftext, .stat, .card, .tab, .form input, .form textarea,
+.story-media img, .parts-media img, .work-media img, .work-media video, .who-card, .who-h .who-card,
+.next-card, .part-list li, .step video, .safe-card, .src, .chart-box, .rig-box, .stat-strip div,
+.op-skip, .photo, .dev-still { border-radius: 0 !important; }
+.part-list li { border: 1px solid rgba(0,95,96,.16); box-shadow: none; }
+.stat-strip div { box-shadow: none; border: 1px solid rgba(0,95,96,.16); border-left: 4px solid var(--orange-1); }
+.src, .safe-card, .card { box-shadow: none; border: 1px solid rgba(0,95,96,.14); }
+
+.big, .page-head h1, .hero h1, .step-text h3, .work-text h3, .safe-card h3, .next-card span, .avatar { font-weight: 500 !important; }
+.pn, .stat-strip b, .num, .rpm, .g-txt { font-weight: 500 !important; }
+.next-card2 span { font-weight: 500; } .unit { font-weight: 500; } .src-who { font-weight: 500; } .story .ask { font-weight: 500; }
+
+/* the device captions on the home page read like notes in our workbook */
+.caption { background: #f3efe6; background-image: linear-gradient(#e4ddcf 1px, transparent 1px), linear-gradient(90deg, #e4ddcf 1px, transparent 1px); background-size: 22px 22px; color: #1d2422; border-left: 0; border: 1px solid #d8cfbe; box-shadow: 0 18px 50px rgba(0,0,0,.3); }
+.caption .cap-step { color: #8a7f6a; }
+.caption h2 { font-family: "Caveat", cursive; font-weight: 700; font-size: 2.3rem; line-height: 1; color: #d14a00; }
+.caption p { color: #26302e; }
+/* our own work on the Research page, written up the same way */
+.work-text h3 { font-family: "Caveat", cursive; font-weight: 700 !important; font-size: 2.5rem; line-height: 1; color: #d14a00; }
+@media (max-width: 700px) { .caption h2 { font-size: 1.8rem; } }
