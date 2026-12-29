@@ -37,6 +37,7 @@
 .src-line{font-size:.82rem;color:#6b6453!important;margin-top:8px}.src-line a{color:#d14a00}
 @media(max-width:900px){.mission,.why-grid{grid-template-columns:minmax(0,1fr)}.mission{gap:24px;padding:60px 5vw}.why{padding:60px 5vw}}
 </style>
+<style>.film-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}.film-v.on{opacity:1}.film-img{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .6s ease;background:#0b2a2e}.film-img.on{opacity:1}.film-img img{width:100%;height:100%;object-fit:cover}.film-img figcaption{position:absolute;left:3.2vw;bottom:11vh;color:rgba(255,255,255,.7);font-size:.8rem;letter-spacing:.04em}.journey-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.38));pointer-events:none;z-index:1}.render-note a{color:inherit}.chapter,.timeline,.render-note,.bars{z-index:3}</style>
 </head>
 <body class="home">
 
@@ -63,11 +64,9 @@
     </nav>
   </header>
 
-  <!-- ONE LANDING, ONE SCROLL. The whole film is a real-time 3D scene driven by the scrollbar. -->
+  <!-- ONE LANDING, ONE SCROLL. Real footage of A320 landings, cut to the scroll. -->
   <section class="journey" id="journey">
     <div class="journey-stage">
-      <canvas id="cinema" aria-label="Real-time 3D film of an airliner landing with SpinTouch"></canvas>
-      <div class="cinema-fallback"></div>
       <div class="bars"><i></i><i></i></div>
 
       <div class="chapter c-intro" data-in="0" data-out=".1">
@@ -98,7 +97,7 @@
       <div class="chapter c-right" data-in=".56" data-out=".7">
         <p class="chap-no">04</p>
         <h2 class="serif">So we're building SpinTouch.</h2>
-        <p>On approach, a small electric motor inside each main wheel spins it up to between half and most of the plane's speed. Watch the hub.</p>
+        <p>On approach, a small electric motor inside each main wheel spins it up to between half and most of the plane's speed.</p>
       </div>
 
       <div class="chapter c-low" data-in=".72" data-out=".84">
@@ -113,15 +112,9 @@
         <p>On every landing, every day. And if anything ever fails, the plane simply lands the way it does today.</p>
       </div>
 
-      <div class="hud" aria-hidden="true">
-        <div><small>ALT</small><b id="hudAlt">10,330</b><i>ft</i></div>
-        <div><small>GS</small><b id="hudSpd">140</b><i>kt</i></div>
-        <div class="hud-rpm"><small>WHEEL</small><b id="hudRpm">0</b><i>rpm</i></div>
-        <div class="hud-state" id="hudState">CRUISE · SPINTOUCH OFF</div>
-      </div>
       <div class="timeline" aria-hidden="true"><span id="tlFill"></span>
         <em style="left:0%">descent</em><em style="left:42%">gear down</em><em style="left:56%">spin-up</em><em style="left:72%">touchdown</em><em style="left:88%">rollout</em></div>
-      <p class="render-note">Real-time 3D render of our concept · every frame is drawn live in your browser</p>
+      <p class="render-note">Footage: <a href="https://commons.wikimedia.org/wiki/File:Spirit_Airlines_A320neo_(N902NK)_Landing_Portland_Airport_(PDX).webm" target="_blank" rel="noopener">PDX Aviation</a> and <a href="https://commons.wikimedia.org/wiki/File:A320_landing_at_Beirut_Intl_airport_.webm" target="_blank" rel="noopener">AN aviation</a>, CC BY 3.0, via Wikimedia Commons</p>
     </div>
   </section>
 
@@ -221,7 +214,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script type="module" src="opening.js?v=2712b"></script>
-  <script type="module" src="cinema.js?v=2912a"></script>
+  <script src="film.js?v=1" defer></script>
   <script type="module" src="device3d.js?v=2712b"></script>
   <script src="motion.js?v=2712b"></script>
   <script src="main.js?v=2712b"></script>

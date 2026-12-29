@@ -13,6 +13,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { fitModels } from './models.js';
+import { goPhotoreal, PR } from './photoreal.js';
 import { mergeVertices, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const canvas = document.getElementById('stage3d');
@@ -53,7 +54,7 @@ const sun = new THREE.DirectionalLight(0xffc28a, 4.2); sun.castShadow = true; su
 sun.shadow.bias = -.0003; sun.shadow.normalBias = .05; sun.shadow.radius = 4;
 Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 2000 });
 scene.add(sun, sun.target);
-scene.add(new THREE.HemisphereLight(0x8fb6c4, 0x3a3428, .5));
+const hemi = new THREE.HemisphereLight(0x8fb6c4, 0x3a3428, .5); scene.add(hemi);
 
 /* ---------- GLSL noise shared by clouds and terrain ---------- */
 const NOISE = `
@@ -466,12 +467,13 @@ let markDirty = false, markTick = 0;   // the rubber-mark texture is sent to the
 
 /* cameras */
 const CAMS = {
-  chase:  (P, t) => ({ p: [P.x - 52, P.y + 7, -24], l: [P.x + 4, P.y - .5, 0], fov: 32 }),
+  chase:  (P, t) => ({ p: [TD + 260, 1.7, -95], l: [P.x - 2, P.y - .8, 0], fov: 14 }),      // a plane spotter at the runway edge with a long lens
   wheels: (P, t) => ({ p: [P.x + 2.6, 1.1, -11.5], l: [P.x - 1.8, .7, -3.8], fov: 30 }),
   side:   (P, t) => ({ p: [P.x - 4, 3, -48], l: [P.x + 2, 2.6, 0], fov: 32 }),
   above:  (P, t) => ({ p: [P.x - 2, 110, 0], l: [P.x - 2, 0, 0], fov: 30, up: [1, 0, 0] }),
   low:    (P, t) => ({ p: [TD + 60, .6, 9], l: [P.x, 2, 0], fov: 26 }),
 };
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(); let camCut = true;
 let camMode = 'chase', mag = 40, worksMask = [1, 1, 1, 1], prespin = .5, wetOn = false;
 const spin = [0, 0, 0, 0]; const lastW = [null, null, null, null];
 const tmp = new THREE.Vector3(), prevCam = new THREE.Vector3(), prevLook = new THREE.Vector3(), sunW = new THREE.Vector3();
@@ -515,14 +517,14 @@ function frame(trace, t, dt) {
   rabbit.forEach(l => { l.visible = false; });
   // camera, with the sideways movement kept honest: we follow along the runway only
   const P = plane.position, c = CAMS[camMode](P, t);
-  camera.up.set(...(c.up || [0, 1, 0])); camera.position.set(...c.p); camera.lookAt(tmp.set(...c.l)); if (camera.fov !== c.fov) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
+  camera.up.set(...(c.up || [0, 1, 0])); { const k = camCut ? 1 : 1 - Math.exp(-dt * 5); camPos.lerp(tmp.set(...c.p), k); camLook.lerp(tmp.set(...c.l), k); camCut = false; } camera.position.copy(camPos); camera.lookAt(camLook); if (camera.fov !== c.fov) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
   sun.position.copy(P).addScaledVector(sunDir, 900); sun.target.position.copy(P);
   sunW.copy(camera.position).addScaledVector(sunDir, 10000).project(camera);
-  lens.uniforms.uSun.value.set(sunW.x * .5 + .5, sunW.y * .5 + .5); lens.uniforms.uSunVis.value = sunW.z < 1 && Math.abs(sunW.x) < 1.6 && Math.abs(sunW.y) < 1.6 ? 1 : 0;
+  lens.uniforms.uSun.value.set(sunW.x * .5 + .5, sunW.y * .5 + .5); lens.uniforms.uSunVis.value = !PR.on && sunW.z < 1 && Math.abs(sunW.x) < 1.6 && Math.abs(sunW.y) < 1.6 ? 1 : 0;
   const v = tmp.set(...c.l).project(camera).clone(), v0 = prevLook.clone().project(camera);
   lens.uniforms.uVel.value.lerp(new THREE.Vector2((v.x - v0.x) * .75, (v.y - v0.y) * .75), .35).clampLength(0, .012);
   prevLook.set(...c.l); lens.uniforms.uTime.value = idle; cloudMat.uniforms.uTime.value = idle;
-  renderer.toneMappingExposure = .78; scene.fog.density = .00011; wet.visible = wetOn && camera.position.y < 60; treeLOD(7000);
+  renderer.toneMappingExposure = PR.on ? PR.exp : .78; scene.fog.density = PR.on ? PR.fog : .00011; wet.visible = wetOn && camera.position.y < 60; treeLOD(7000);
 }
 let idle = 0;
 function resetRun() { sHead = 0; aBirth.fill(-99); sg.attributes.birth.needsUpdate = true; mx.clearRect(0, 0, MW, MH); mTex.needsUpdate = true; lastW.fill(null); lastT = -9; }
@@ -537,6 +539,7 @@ function dynRes(ft) { if (++DR.seen < 60 || DR.seen > 420) return; fts.push(ft);
 function adapt() { const now = performance.now(), d = (now - lastF) / 1000; lastF = now; if (d < .25 && !document.hidden) dynRes(d); }
 try { renderer.compile(scene, camera); } catch (e) {}
 window.__S = { renderer, composer, cloudPass, bloom, lens, DR, wet };
+goPhotoreal(THREE, { scene, renderer, sky, terrain, treeTiles, clouds, cloudPass, runwayMat, sun, hemi }).catch(e => console.warn('photo', e));
 window.Stage = {
   frame: (trace, t, dt) => { frame(trace, t, dt);
     renderer.shadowMap.needsUpdate = t !== shT || camMode !== shCam || false; shT = t; shCam = camMode;   // shadows: every other frame while moving   // shadows only redrawn when the aircraft moves
