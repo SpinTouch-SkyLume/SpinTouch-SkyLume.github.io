@@ -48,7 +48,7 @@ export function fitModels(THREE, o) {
   return loadModels(THREE).then(M => {
     bodyParts.forEach(p => { if (!navLights.includes(p) && !pivots.includes(p) && p !== nosePivot) p.visible = false; });
     const mat = white.clone(); mat.vertexColors = true; mat.color.set(0xffffff);
-    const body = sh(new THREE.Mesh(M.plane, mat)); plane.add(body);
+    const body = sh(new THREE.Mesh(M.plane, mat)); body.receiveShadow = false; plane.add(body);   // self-shadowing on the detailed body shimmered from frame to frame
     // lights move to the real wingtips, fin top and belly
     if (navLights[0]) navLights[0].position.set(-5.85, 2.9, -18.1);
     if (navLights[1]) navLights[1].position.set(-5.85, 2.9, 18.1);

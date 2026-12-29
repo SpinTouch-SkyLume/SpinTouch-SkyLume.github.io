@@ -12,7 +12,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { fitModels } from './models.js';
+import { fitModels } from './models.js?v=3';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const canvas = document.getElementById('cinema');
@@ -25,7 +25,7 @@ const lowGPU = (() => { if (params.has('low')) return true; if (params.has('high
   const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return true;
   const dbg = gl.getExtension('WEBGL_debug_renderer_info'); const r = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
   return /swiftshader|llvmpipe|software|intel\(r\) (hd|uhd) graphics [2-6]/i.test(r) || (navigator.hardwareConcurrency || 4) <= 2; })();
-const Q = lowGPU ? { dpr: .7, cloudSteps: 14, cloudScale: .3, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5, 1600 / Math.max(1, innerWidth)), cloudSteps: 18, cloudScale: .33, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
+const Q = lowGPU ? { dpr: .7, cloudSteps: 20, cloudScale: .3, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5, 1600 / Math.max(1, innerWidth)), cloudSteps: 26, cloudScale: .33, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Q.dpr);
@@ -177,7 +177,7 @@ const cloudMat = new THREE.ShaderMaterial({
     void main(){ vec3 ro = cameraPosition, rd = normalize(vW - ro);
       float t0 = (Y0 - ro.y) / rd.y, t1 = (Y1 - ro.y) / rd.y; float tn = max(min(t0, t1), 0.), tf = max(t0, t1);
       if (tf <= 0. || abs(rd.y) < 1e-4) discard; tf = min(tf, tn + 16000.);
-      float stepL = (tf - tn) / uSteps; float t = tn + stepL * hash13(vec3(gl_FragCoord.xy, 1.));
+      float stepL = (tf - tn) / uSteps; float t = tn + stepL * (.35 + .3 * hash13(vec3(gl_FragCoord.xy, 1.)));   // smaller start jitter: less grain that sparkles as the clouds drift
       float T = 1.; vec3 col = vec3(0.); float cosA = dot(rd, uSun);
       float ph = mix(.08, 1.6 / pow(1. + .64 - 1.6 * cosA, 1.5) * .35, .6) + .25;
       for (float i = 0.; i < 64.; i++) { if (i >= uSteps || T < .02) break; vec3 p = ro + rd * t; float d = dens(p);
@@ -417,11 +417,11 @@ let settle = 0, skip = false, shadowP = -1, shadowTick = 0;
 const DR = { max: renderer.getPixelRatio(), min: Math.min(renderer.getPixelRatio(), .55), cur: renderer.getPixelRatio(), seen: 0 };
 function dynRes(ft) { if (++DR.seen < 60 || DR.seen > 420) return; fpsLog.push(ft); if (fpsLog.length < 40) return; fpsLog.sort((a, b) => a - b); const med = fpsLog[fpsLog.length >> 1], p90 = fpsLog[Math.floor(fpsLog.length * .9)]; fpsLog.length = 0;
   let n = DR.cur; if (med > 1 / 52 || p90 > 1 / 36) n = Math.max(DR.min, DR.cur - (med > 1 / 40 ? .15 : .08)); 
-  if (Math.abs(n - DR.cur) > .01) { DR.cur = n; renderer.setPixelRatio(n); resize(); } }
+  if (Math.abs(n - DR.cur) > .01) { DR.cur = n; DR.seen = 1e9; renderer.setPixelRatio(n); resize(); } }   // one change only: repeated resizes showed as flicker
 function loop(now) { const dt = Math.min(.05, (now - lastT) / 1000);
   if (visible && !window.__manual && !window.__hold && !document.hidden) { target = progress();
     lastT = now; cur += (target - cur) * Math.min(1, dt * 6); frame(cur, dt);
-    renderer.shadowMap.needsUpdate = Math.abs(cur - shadowP) > 1e-5 || (++shadowTick % 60 === 0); if (renderer.shadowMap.needsUpdate) shadowP = cur;
+    renderer.shadowMap.needsUpdate = Math.abs(cur - shadowP) > 1e-7 || (++shadowTick % 60 === 0); if (renderer.shadowMap.needsUpdate) shadowP = cur;
     composer.render();
     const raw = (now - lastT0) / 1000;
     if (raw < .25) dynRes(raw); }

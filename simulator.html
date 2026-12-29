@@ -280,8 +280,8 @@ button,select,input{font:inherit;color:inherit}
   <div class="fig rv"><div class="cap"><span class="no">Sketches</span><h3>The updated parts</h3></div>
     <p>These tests changed our design. The carrier plate is now 6 mm thick instead of 12 mm, and there's an insulating spacer between it and the hub. Here are the updated parts as working models in FreeCAD, shown without dimensions.</p>
     <div class="shots">
-      <figure><img onerror="this.closest('figure').style.display='none'" src="img/fc-concept-parts.jpg" alt="FreeCAD window showing the carrier plate, spacer, stator and rotor ring" loading="lazy" width="1400" height="778"><figcaption>The carrier plate, spacer, stator coils and rotor ring, with the cover hidden.</figcaption></figure>
-      <figure><img onerror="this.closest('figure').style.display='none'" src="img/fc-plate6-spacer.jpg" alt="FreeCAD window showing the 6 mm carrier plate on its insulating spacer" loading="lazy" width="1400" height="778"><figcaption>The new 6 mm plate sitting on its spacer.</figcaption></figure>
+      <figure><img onerror="this.closest('figure').style.display='none'" src="img/fc-concept-parts.jpg" alt="FreeCAD window showing the carrier plate, spacer, stator and rotor ring" loading="lazy" width="1400" height="778"><figcaption>The carrier plate, spacer, stator coils and rotor ring, with the cover hidden.</figcaption><div class="hw-work"><span>rotor ring at 4 &times; working speed: 13.6 MPa (hand check 13.59 MPa)</span><span>ring can take about 18 times that before it bends</span><span>the 12 mm plate shakes on its own at 1,121 Hz, the wheel turns 9.5 times a second</span><span>1,121 &divide; 9.5 &asymp; 118, so nothing resonates</span><b class="ans">the motor parts hold together</b></div></figure>
+      <figure><img onerror="this.closest('figure').style.display='none'" src="img/fc-plate6-spacer.jpg" alt="FreeCAD window showing the 6 mm carrier plate on its insulating spacer" loading="lazy" width="1400" height="778"><figcaption>The new 6 mm plate sitting on its spacer.</figcaption><div class="hw-work"><span>plate 12 mm &rarr; 6 mm, so mass 2.70 kg &rarr; 1.35 kg</span><span>hard landing: 276 MPa &divide; 70.2 MPa &asymp; 3.9</span><span>spacer: magnets 92&deg;C &rarr; 19.5&deg;C, so 72.5&deg;C cooler</span><b class="ans">half the weight, still almost 4 times stronger than it needs to be</b></div></figure>
     </div></div>
 </div></section>
 <div class="zoom" id="zoom"><img alt=""></div>
@@ -399,7 +399,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px;c
 </script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script type="module" src="sim-stage.js?v=2912e"></script>
+<script type="module" src="sim-stage.js?v=2912f"></script>
 <script>
 {
 const S = window.SpinSim;

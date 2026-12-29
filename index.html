@@ -37,6 +37,46 @@
 .src-line{font-size:.82rem;color:#6b6453!important;margin-top:8px}.src-line a{color:#d14a00}
 @media(max-width:900px){.mission,.why-grid{grid-template-columns:minmax(0,1fr)}.mission{gap:24px;padding:60px 5vw}.why{padding:60px 5vw}}
 </style>
+<style>
+/* who it's for: a wheel with the people it affects around it */
+.who-orbit{background:var(--bone,#f4efe6);color:var(--ink,#1d2422);padding:110px 6vw 100px;display:grid;grid-template-columns:minmax(280px,1fr) minmax(320px,560px);grid-template-areas:"intro stage" "card stage";gap:10px 5vw;align-items:center;background-image:linear-gradient(#e7e0d2 1px,transparent 1px),linear-gradient(90deg,#e7e0d2 1px,transparent 1px);background-size:24px 24px}
+.wo-intro{grid-area:intro;align-self:end}.wo-intro .big{color:var(--ink,#1d2422);font-size:clamp(2.4rem,4.6vw,4.2rem)}.wo-intro p{color:#4d5856;font-size:1.08rem;max-width:440px}
+.wo-stage{grid-area:stage;position:relative;width:100%;aspect-ratio:1;--R:35.7%}
+.wo-lines{position:absolute;inset:0;width:100%;height:100%}.wo-ring{fill:none;stroke:#c9bfa9;stroke-dasharray:3 7}
+#woBeam{stroke:#d14a00;stroke-width:2.5;stroke-linecap:round;transition:all .6s cubic-bezier(.2,.8,.2,1)}
+.wo-wheel{position:absolute;left:50%;top:50%;width:34%;transform:translate(-50%,-50%);text-align:center}
+.wo-wheel svg{width:100%;display:block;animation:woSpin 6s linear infinite}.wo-wheel .t{fill:#1c2224}.wo-wheel .g{fill:none;stroke:#3b4447;stroke-width:1.4}.wo-wheel .h{fill:#cfd6d8}.wo-wheel .s{stroke:#8d989b;stroke-width:3}.wo-wheel .c{fill:#e8590c}
+.wo-wheel span{display:block;margin-top:8px;font:500 .95rem Outfit,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a7f6a}
+@keyframes woSpin{to{transform:rotate(360deg)}}
+.wo-node{position:absolute;left:50%;top:50%;width:21%;aspect-ratio:1;margin:0;padding:0;border:1px solid #d8cfbe;background:#fffdf8;border-radius:50%;cursor:pointer;display:grid;place-items:center;align-content:center;gap:4px;color:var(--ink,#1d2422);
+ transform:translate(-50%,-50%) rotate(var(--a)) translate(170%) rotate(calc(-1 * var(--a)));transition:background .3s,border-color .3s,box-shadow .3s,scale .3s;box-shadow:0 10px 24px -16px rgba(40,30,10,.5)}
+.wo-node svg{width:38%;fill:none;stroke:#1d7f81;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.wo-node b{font:500 clamp(.62rem,1vw,.8rem)/1.15 Outfit,sans-serif;max-width:86%;text-align:center}
+.wo-node:hover{border-color:#d14a00;scale:1.06}.wo-node.on{background:#d14a00;border-color:#d14a00;color:#fff;scale:1.1}.wo-node.on svg{stroke:#fff}
+.wo-node:focus-visible{outline:2px solid #d14a00;outline-offset:4px}
+.wo-card{grid-area:card;align-self:start;background:#fffdf8;border:1px solid #d8cfbe;padding:24px 26px;box-shadow:0 18px 40px -26px rgba(40,30,10,.35);max-width:480px;min-height:190px}
+.wo-card.swap{animation:woIn .45s ease}@keyframes woIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wo-n{font-family:Fraunces,Georgia,serif;font-style:italic;color:#8a7f6a;font-size:1.1rem}.wo-card h3{font:600 1.35rem Outfit,sans-serif;margin:4px 0 8px}.wo-card p{color:#33403e;margin:0}
+.wo-note{font-family:Caveat,cursive!important;font-size:1.45rem!important;color:#23408e!important;margin-top:10px!important;line-height:1.2}
+@media(max-width:860px){.who-orbit{grid-template-columns:1fr;grid-template-areas:"intro" "stage" "card";padding:80px 5vw}.wo-stage{max-width:460px;margin:0 auto}.wo-card{max-width:none}}
+@media(prefers-reduced-motion:reduce){.wo-wheel svg{animation:none}}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{const nodes=[...document.querySelectorAll('.wo-node')];if(!nodes.length)return;
+const D=[["i.","Short-haul and cargo airlines","They land several times a day and wear tyres out fastest. Longer tread life means fewer tyre changes and a lower cost per landing.","about 4 to 5 fewer main tyre changes per A320 a year"],
+["ii.","Tyre makers","They often lease tyres to airlines and charge per landing, so a tyre that lasts longer earns more.","each tyre lasts about 1.25 to 1.38 times as long"],
+["iii.","Wheel and brake suppliers","They already design and certify landing gear, and they are the partners who could build SpinTouch into their products.","the kit sits on the other side of the wheel from the brake"],
+["iv.","Airports","Better grip in the wet and fewer runway closures for rubber removal.","less rubber smeared on the touchdown zone"],
+["v.","People living near airports","Less rubber smoke in the air, and fewer particles washing into drains and rivers.","76% less energy rubbed into the tyre at half speed"]];
+const card=document.querySelector('.wo-card'),beam=document.getElementById('woBeam');let cur=0,auto=true,timer;
+function show(i){cur=i;nodes.forEach((n,k)=>{n.classList.toggle('on',k===i);n.setAttribute('aria-pressed',k===i)});
+ const [n,h,p,note]=D[i];card.querySelector('.wo-n').textContent=n;document.getElementById('woH').textContent=h;document.getElementById('woP').textContent=p;document.getElementById('woN').textContent=note;
+ card.classList.remove('swap');void card.offsetWidth;card.classList.add('swap');
+ const a=parseFloat(nodes[i].style.getPropertyValue('--a'))*Math.PI/180;beam.setAttribute('x2',300+Math.cos(a)*214);beam.setAttribute('y2',300+Math.sin(a)*214);}
+nodes.forEach((n,k)=>{n.addEventListener('click',()=>{auto=false;show(k)});n.addEventListener('mouseenter',()=>{auto=false;show(k)});});
+const io=new IntersectionObserver(e=>{clearInterval(timer);if(e[0].isIntersecting)timer=setInterval(()=>{if(auto)show((cur+1)%D.length)},4200)});io.observe(document.getElementById('who'));
+show(0);});
+</script>
 </head>
 <body class="home">
 
@@ -145,19 +185,22 @@
     </div>
   </section>
 
-  <section class="who-h" id="who">
-    <div class="who-track">
-      <div class="who-intro">
-        <h2 class="big">An overlooked problem.<br><span class="hand">A big impact.</span></h2>
-        <p>Tyres are a small part of an airliner, but they are replaced constantly. Here's who feels the difference.</p>
-        <svg class="squiggle" viewBox="0 0 300 40"><path d="M4 30 C 60 4, 90 40, 140 20 S 230 6, 296 24"/></svg>
-      </div>
-      <article class="who-card"><span class="who-n">i.</span><div class="who-icon"><svg viewBox="0 0 48 48"><path d="M4 28l16-4 8-16 4 1-4 14 12-3 4 3-14 6-4 12-4 1 1-12-15 2z"/></svg></div><h3>Short-haul and cargo airlines</h3><p>They land several times a day and wear tyres out fastest. Longer tread life means fewer tyre changes and a lower cost per landing.</p></article>
-      <article class="who-card"><span class="who-n">ii.</span><div class="who-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="9"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2"/></svg></div><h3>Tyre makers</h3><p>They often lease tyres to airlines and charge per landing, so a tyre that lasts longer earns more.</p></article>
-      <article class="who-card"><span class="who-n">iii.</span><div class="who-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="7"/><path d="M24 4v7M24 37v7M4 24h7M37 24h7M9.9 9.9l5 5M33.1 33.1l5 5M9.9 38.1l5-5M33.1 14.9l5-5"/></svg></div><h3>Wheel and brake suppliers</h3><p>They already design and certify landing gear, and they are the partners who could build SpinTouch into their products.</p></article>
-      <article class="who-card"><span class="who-n">iv.</span><div class="who-icon"><svg viewBox="0 0 48 48"><path d="M8 44L18 4h12l10 40z"/><path d="M24 10v6M24 22v6M24 34v6"/></svg></div><h3>Airports</h3><p>Better grip in the wet and fewer runway closures for rubber removal.</p></article>
-      <article class="who-card"><span class="who-n">v.</span><div class="who-icon"><svg viewBox="0 0 48 48"><path d="M6 22L24 8l18 14v20H6z"/><path d="M19 42V30h10v12"/></svg></div><h3>People living near airports</h3><p>Less rubber smoke in the air, and fewer particles washing into drains and rivers.</p></article>
+  <section class="who-orbit" id="who">
+    <div class="wo-intro">
+      <h2 class="big">An overlooked problem.<br><span class="hand">A big impact.</span></h2>
+      <p>Tyres are a small part of an airliner, but they are replaced constantly. Tap anyone around the wheel to see what changes for them.</p>
+      <svg class="squiggle" viewBox="0 0 300 40"><path d="M4 30 C 60 4, 90 40, 140 20 S 230 6, 296 24"/></svg>
     </div>
+    <div class="wo-stage">
+      <svg class="wo-lines" viewBox="0 0 600 600" aria-hidden="true"><circle cx="300" cy="300" r="214" class="wo-ring"/><line id="woBeam" x1="300" y1="300" x2="300" y2="86"/></svg>
+      <div class="wo-wheel" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="t"/><circle cx="50" cy="50" r="40" class="g"/><circle cx="50" cy="50" r="34" class="g"/><circle cx="50" cy="50" r="22" class="h"/><path d="M50 30v40M30 50h40M36 36l28 28M64 36L36 64" class="s"/><circle cx="50" cy="50" r="6" class="c"/></svg><span>SpinTouch</span></div>
+      <button class="wo-node" data-i="0" style="--a:-90deg"><svg viewBox="0 0 48 48"><path d="M4 28l16-4 8-16 4 1-4 14 12-3 4 3-14 6-4 12-4 1 1-12-15 2z"/></svg><b>Airlines</b></button>
+      <button class="wo-node" data-i="1" style="--a:-18deg"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="9"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2"/></svg><b>Tyre makers</b></button>
+      <button class="wo-node" data-i="2" style="--a:54deg"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="7"/><path d="M24 4v7M24 37v7M4 24h7M37 24h7M9.9 9.9l5 5M33.1 33.1l5 5M9.9 38.1l5-5M33.1 14.9l5-5"/></svg><b>Wheel and brake makers</b></button>
+      <button class="wo-node" data-i="3" style="--a:126deg"><svg viewBox="0 0 48 48"><path d="M8 44L18 4h12l10 40z"/><path d="M24 10v6M24 22v6M24 34v6"/></svg><b>Airports</b></button>
+      <button class="wo-node" data-i="4" style="--a:198deg"><svg viewBox="0 0 48 48"><path d="M6 22L24 8l18 14v20H6z"/><path d="M19 42V30h10v12"/></svg><b>Neighbours</b></button>
+    </div>
+    <article class="wo-card" aria-live="polite"><span class="wo-n">i.</span><h3 id="woH">Short-haul and cargo airlines</h3><p id="woP">They land several times a day and wear tyres out fastest. Longer tread life means fewer tyre changes and a lower cost per landing.</p><p class="wo-note" id="woN">about 4 to 5 fewer main tyre changes per A320 a year</p></article>
   </section>
 
   <section class="impact2" id="impact">
@@ -221,7 +264,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script type="module" src="opening.js?v=2712b"></script>
-  <script type="module" src="cinema.js?v=2912b"></script>
+  <script type="module" src="cinema.js?v=2912f"></script>
   <script type="module" src="device3d.js?v=2712b"></script>
   <script src="motion.js?v=2712b"></script>
   <script src="main.js?v=2712b"></script>
