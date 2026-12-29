@@ -1,9 +1,8 @@
 /* Loads the aircraft and tyre meshes used by the landing film and the simulator.
    A320neo body: model downloaded from Printables, rescaled to the real 37.57 m length and given a simple SkyLume livery.
    Tyres: "Landing Gears For RC Planes" by SofianeRC (Printables), CC BY 4.0, rescaled to A320 main (46x17R20)
-   and nose (30x8.8R15) tyre sizes. The file is meshopt-encoded and gzip-compressed. */
-import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+   and nose (30x8.8R15) tyre sizes. The file is built from the two STL files in img/ and gzip-compressed. */
+import { toCreasedNormals, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const srgb = c => c.map(x => Math.pow(x / 255, 2.2));
 const WHITE = srgb([242, 244, 245]), GREY = srgb([196, 202, 206]), TEAL = srgb([0, 128, 131]), DARK = srgb([22, 30, 34]);
@@ -19,30 +18,26 @@ let cache = null;
 export function loadModels(THREE) {
   if (cache) return cache;
   cache = (async () => {
-    const res = await fetch('img/a320.bin?v=3');
+    const res = await fetch('img/a320.bin?v=4');
     if (!res.ok || typeof DecompressionStream === 'undefined') throw new Error('model ' + res.status);
     const buf = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-    await MeshoptDecoder.ready;
-    const dv = new DataView(buf); let o = 8; const raw = [];
-    for (let k = 0; k < 2; k++) {
-      const nV = dv.getUint32(o, true), nI = dv.getUint32(o + 4, true), lv = dv.getUint32(o + 8, true), li = dv.getUint32(o + 12, true); o += 16;
-      const mn = [0, 1, 2].map(i => dv.getFloat32(o + i * 4, true)), mx = [0, 1, 2].map(i => dv.getFloat32(o + 12 + i * 4, true)); o += 24;
-      const q = new Uint16Array(nV * 4); MeshoptDecoder.decodeVertexBuffer(new Uint8Array(q.buffer), nV, 8, new Uint8Array(buf, o, lv)); o += Math.ceil(lv / 4) * 4;
-      const idx = new Uint32Array(nI); MeshoptDecoder.decodeIndexBuffer(new Uint8Array(idx.buffer), nI, 4, new Uint8Array(buf, o, li)); o += Math.ceil(li / 4) * 4;
-      const pos = new Float32Array(nV * 3); for (let i = 0; i < nV; i++) for (let a = 0; a < 3; a++) pos[i * 3 + a] = mn[a] + q[i * 4 + a] / 65535 * (mx[a] - mn[a]);
-      raw.push({ pos, idx });
-    }
-    const geo = (pos, idx, col) => { let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); if (col) g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      g.setIndex(new THREE.BufferAttribute(idx, 1)); g = toCreasedNormals(g, Math.PI / 5); g.computeBoundingSphere(); return g; };
-    const P = raw[0].pos, col = new Float32Array(P.length);
+    const dv = new DataView(buf); let o = 4; const nV = dv.getUint32(o, true); o += 4;
+    const mn = [0, 1, 2].map(i => dv.getFloat32(o + i * 4, true)), mx = [0, 1, 2].map(i => dv.getFloat32(o + 12 + i * 4, true)); o += 28;
+    const q = new Uint16Array(buf, o, nV * 3); o = Math.ceil((o + nV * 6) / 4) * 4;
+    const nI = dv.getUint32(o, true); o += 4; const idx = new Uint32Array(buf.slice(o, o + nI * 4)); o += nI * 4;
+    const nP = dv.getUint32(o, true); o += 4; const prof = new Float32Array(buf.slice(o, o + nP * 8));
+    const P = new Float32Array(nV * 3); for (let i = 0; i < nV * 3; i++) { const a = i % 3; P[i] = mn[a] + q[i] / 65535 * (mx[a] - mn[a]); }
+    const geo = (pos, ix, col) => { let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); if (col) g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      g.setIndex(new THREE.BufferAttribute(ix, 1)); g = toCreasedNormals(g, Math.PI / 5); g.computeBoundingSphere(); return g; };
+    const col = new Float32Array(P.length);
     for (let i = 0; i < P.length; i += 3) col.set(livery(P[i], P[i + 1], P[i + 2]), i);
-    // one printed tyre, remapped to each real size: tread radius, rim radius and width
-    const tyre = (rOut, rIn, w) => { const T = raw[1].pos, out = new Float32Array(T.length); let r0 = 1e9, r1 = 0;
-      for (let i = 0; i < T.length; i += 3) { const r = Math.hypot(T[i], T[i + 1]); r0 = Math.min(r0, r); r1 = Math.max(r1, r); }
-      const b = (rOut - rIn) / (r1 - r0), a = rIn - r0 * b;
-      for (let i = 0; i < T.length; i += 3) { const r = Math.hypot(T[i], T[i + 1]) || 1, k = (a + b * r) / r; out[i] = T[i] * k; out[i + 1] = T[i + 1] * k; out[i + 2] = T[i + 2] * w / 31; }
-      return geo(out, raw[1].idx.slice()); };
-    return { plane: geo(P, raw[0].idx, col), tyreMain: tyre(.585, .255, .43), tyreNose: tyre(.38, .19, .22) };
+    // the printed tyre's cross-section (tread grooves included), turned on a lathe and remapped to each real size
+    let r0 = 1e9, r1 = 0; for (let i = 0; i < nP; i++) { r0 = Math.min(r0, prof[i * 2]); r1 = Math.max(r1, prof[i * 2]); }
+    const tyre = (rOut, rIn, w) => { const b = (rOut - rIn) / (r1 - r0), a = rIn - r0 * b, pts = [];
+      for (let i = 0; i < nP; i++) pts.push(new THREE.Vector2(a + b * prof[i * 2], prof[i * 2 + 1] * w / 31));
+      pts.push(pts[0].clone());
+      let g = new THREE.LatheGeometry(pts, 96); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g, 1e-5); g.computeVertexNormals(); g.rotateX(Math.PI / 2); return g; };
+    return { plane: geo(P, idx, col), tyreMain: tyre(.585, .255, .43), tyreNose: tyre(.38, .19, .22) };
   })();
   return cache;
 }
