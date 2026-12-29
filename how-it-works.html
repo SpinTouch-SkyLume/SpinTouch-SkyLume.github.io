@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>How SpinTouch works | Team SkyLume</title>
-  <meta name="description" content="How the SpinTouch wheel pre-spin kit works, part by part and through one landing.">
+  <meta name="description" content="How the SpinTouch wheel pre-spin kit works through one landing.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&family=Inter:wght@400;500;600&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Racing+Sans+One&family=Oswald:wght@600&display=swap" rel="stylesheet">
@@ -30,6 +30,7 @@
 .parts .part-list p{color:#33403e;font-size:.95rem}
 .parts .parts-media img{border-radius:0 !important;border:1px solid #d8cfbe;box-shadow:0 18px 40px -26px rgba(40,30,10,.35) !important}
 .parts .parts-media figcaption{font-family:Caveat,cursive;font-size:1.35rem;color:#23408e}
+.parts .parts-lead{color:#33403e;font-size:1.08rem;line-height:1.7;max-width:560px;margin:14px 0 0}
 </style>
 </head>
 <body class="inner">
@@ -54,16 +55,9 @@
   <section class="parts">
     <figure class="parts-media"><img src="cutaway.jpg" alt="3D render of the SpinTouch kit inside a cut-away aircraft wheel" loading="lazy"><figcaption>3D render of our concept, with the tyre cut away</figcaption></figure>
     <div>
-      <h2 class="big small">Seven parts, one job.</h2>
-      <ol class="part-list">
-        <li><span class="pn">01</span><div><h3>Carrier plate</h3><p>This is the part that holds everything else. It's an aluminium plate that bolts onto the end of the axle and never turns, so the motor has something solid to push against. It sits on an insulating spacer, because our FreeCAD tests showed that without one the brake heat would soak through to the motor.</p></div></li>
-        <li><span class="pn">02</span><div><h3>Stator and copper coils</h3><p>The stator is the half of the motor that stays still. When the controller switches current through its copper coils, they act as electromagnets and create a magnetic field that rotates around the wheel.</p></div></li>
-        <li><span class="pn">03</span><div><h3>Rotor and magnets</h3><p>The rotor is a ring of permanent magnets fixed to the wheel. The rotating field drags it round, and because the ring is so wide it gives plenty of torque without needing a gearbox.</p></div></li>
-        <li><span class="pn">04</span><div><h3>One-way clutch</h3><p>The clutch only lets the motor push the wheel faster and can never hold it back. At touchdown, as soon as the runway starts turning the wheel faster than the motor, it simply lets go.</p></div></li>
-        <li><span class="pn">05</span><div><h3>Tone ring and speed sensor</h3><p>A toothed ring on the wheel passes a small sensor. By counting the teeth going past, the controller always knows how fast the wheel is really spinning.</p></div></li>
-        <li><span class="pn">06</span><div><h3>Sealed cover</h3><p>The cover keeps out water, ice, de-icing fluid and grit. It also makes the kit easy for engineers to spot and check during their routine inspections.</p></div></li>
-        <li><span class="pn">07</span><div><h3>Controller</h3><p>This is a sealed box mounted on the landing gear leg. It runs our software, reads the sensors and powers the motor.</p></div></li>
-      </ol>
+      <h2 class="big small">Small kit, one job.</h2>
+      <p class="parts-lead">SpinTouch is a compact electric motor that fits inside the main wheel hub, with a sealed controller on the landing gear leg. Before landing, it spins the wheel up to roughly the speed of the runway. At touchdown the drive lets go by itself, so the wheel rolls freely and the brakes work exactly as they do today.</p>
+      <p class="parts-lead">Everything is sealed against water, ice, de-icing fluid and grit, and it is designed so engineers can see and check it during their normal inspections.</p>
     </div>
   </section>
 
