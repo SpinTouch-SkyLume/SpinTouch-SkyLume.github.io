@@ -215,7 +215,7 @@ async function start() {
     // camera: slow dolly with parallax that shows the logo's depth, then a fly into the globe
     const fly = seg(t, 5.6, 6.9);
     const camZ = lerp(lerp(26, 17.5, easeOut(t / 5.4)), 1.25, fly), camX = lerp(lerp(-3.2, .2, ease(clamp(t / 5.4))), GX, fly), camY = lerp(lerp(-1.4, .1, ease(clamp(t / 5.4))), GY, fly);
-    camera.position.set(camX, camY, camZ); camera.lookAt(tmp.set(lerp(0, GX, fly), lerp(0, GY, fly), 0)); camera.fov = lerp(30, 52, fly); camera.updateProjectionMatrix();
+    camera.position.set(camX, camY, camZ); camera.lookAt(tmp.set(lerp(0, GX, fly), lerp(0, GY, fly), 0)); { const f0 = lerp(30, 52, fly); camera.fov = camera.aspect < 1.2 ? Math.min(80, 2 * Math.atan(Math.tan(f0 * Math.PI / 360) * 1.2 / camera.aspect) * 360 / Math.PI) : f0; } camera.updateProjectionMatrix();   // tall screens: widen so the whole logo fits
     // assembly
     pMat.uniforms.uT.value = t; const solid = seg(t, 2.9, 3.7);
     pMat.uniforms.uFade.value = lerp(1, .12, solid) * (1 - seg(t, 6.3, 6.9)) + seg(t, 5.55, 5.7) * (1 - seg(t, 6.3, 6.9)) * .9;

@@ -376,6 +376,7 @@ function frame(p, dt) {
   else if (p < .72) { const u = seg(p, .58, .72); cp = tmpV.set(P.x + lerp(4, 3.2, u), Math.max(.9, P.y + lerp(-5.2, -4.4, u)), lerp(9.5, 8.4, u)); lk = look.set(P.x - 1.6, Math.max(.6, P.y - 4.5), 4.1); fov = 30; }
   else if (p < .86) { const u = seg(p, .72, .86); cp = tmpV.set(P.x + lerp(3.2, -14, u), lerp(.9, 2.2, u), lerp(8.4, 16, u)); lk = look.set(P.x + lerp(-1.6, 4, u), .8, 3.4); fov = lerp(30, 36, u); }
   else { const u = seg(p, .86, 1); cp = tmpV.set(P.x + lerp(-60, -260, u), lerp(8, 160, u), lerp(60, 220, u)); lk = look.set(P.x + lerp(0, 180, u), 0, 0); fov = lerp(34, 40, u); }
+  if (camera.aspect < 1) fov = Math.min(75, 2 * Math.atan(Math.tan(fov * Math.PI / 360) / camera.aspect) * 360 / Math.PI);   // tall phone screens: widen the view so the plane stays in frame
   camera.position.copy(cp); camera.lookAt(lk); if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   // shadows follow the plane
   sun.position.copy(P).addScaledVector(sunDir, 900); sun.target.position.copy(P);
