@@ -247,26 +247,29 @@ show(0);});
 </section>
 
   <section class="biz paper" id="business">
+<style>
+.biz-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #d8cfbe;border-bottom:1px solid #d8cfbe;margin-top:10px}
+@media(max-width:900px){.biz-row{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.biz-row{grid-template-columns:1fr}}
+.biz-item{padding:22px 22px 24px;border-left:1px solid #d8cfbe}.biz-item:first-child{border-left:0}
+.bz-k{display:block;font-family:"Caveat",cursive;font-size:1.45rem;color:#d14a00;line-height:1}
+.biz-item b{display:block;font:500 1.35rem "Outfit",sans-serif;color:#14201e;margin:6px 0 6px}
+.biz-item p{color:#4d5856;font-size:.95rem;line-height:1.5;margin:0}
+.biz-more{margin-top:16px}.biz-more summary{cursor:pointer;font-family:"Caveat",cursive;font-size:1.45rem;color:#23408e}
+</style>
 <p class="hand2">the business</p>
 <h2 class="big small">How SpinTouch reaches airlines</h2>
-<p class="biz-lead">We plan to license SpinTouch rather than build it ourselves. A wheel and brake supplier makes, certifies and sells the kit, and we earn a royalty on every one sold. That keeps our own costs and risks low, and it puts the kit into the hands of companies that airlines already trust.</p>
-<div class="biz-grid">
-<article class="biz-card"><span class="biz-n">i.</span><h3>Who pays</h3>
-<p>Our first customers are short-haul and regional cargo airlines, because they land most often and wear tyres out fastest. Many airlines lease their tyres from Michelin, Goodyear or Bridgestone and pay per landing, so tyre makers are also payers and possible partners, because longer tread life raises their profit on every tyre.</p>
-<div class="biz-work"><span>more than 18,000 A320 and 737 family jets in service</span><span>4 main wheels each, so more than 72,000 wheel kits to retrofit</span><span>aircraft tyre market: about $2.1 to $2.45 billion a year</span></div>
-<p class="biz-src"><a href="https://gminsights.com/industry-analysis/aircraft-tires-market/market-size" target="_blank" rel="noopener">GM Insights</a> &middot; <a href="https://www.marketsandmarkets.com/Market-Reports/aircraft-tires-market-163712012.html" target="_blank" rel="noopener">MarketsandMarkets</a></p></article>
-<article class="biz-card"><span class="biz-n">ii.</span><h3>Price and payback</h3>
-<p>We propose $5,000 per wheel kit, against our estimated production cost of $3,000, which gives a 40% gross margin. An A320 needs four kits. The kit adds weight, so we take the extra fuel off the tyre savings before working out how quickly an airline gets its money back.</p>
-<div class="biz-work"><span>tyre saving: $12,500 to $17,400 per aircraft a year</span><span>4 kits &times; 14 kg = 56 kg extra weight</span><span>735 kg burns 60 kg more fuel per 1,000 nm flight</span><span>56 &times; 60 &divide; 735 &asymp; 4.6 kg &times; 1,730 flights &asymp; 7,900 kg a year</span><span>7,900 kg &times; &euro;0.64 &asymp; $5,660 a year</span><span>net saving &asymp; $6,800 to $11,700 a year</span><span>4 kits &times; $5,000 = $20,000</span><span>$20,000 &divide; $11,700 &asymp; 1.7 years &nbsp; and &nbsp; $20,000 &divide; $6,800 &asymp; 2.9 years</span><b class="ans">pays for itself in about 2 to 3 years</b></div>
-<p class="biz-src"><a href="https://www.frasersaerospace.com/wp-content/uploads/2023/12/Fuel-Economy-Files-Master-File-1.pdf" target="_blank" rel="noopener">Airbus fuel economy data</a> &middot; <a href="https://ansperformance.eu/economics/cba/standard-inputs/latest/chapters/conversions.html" target="_blank" rel="noopener">EUROCONTROL fuel price</a> &middot; tyre saving worked out in <a href="#why">The numbers</a></p></article>
-<article class="biz-card"><span class="biz-n">iii.</span><h3>How we reach customers</h3>
-<p>First, a trial with one regional cargo airline on a few aircraft, counting landings per tyre before and after, with a tyre maker tracking the results through its per-landing contract. Then we license SpinTouch to a wheel and brake supplier such as Safran or Collins Aerospace, which certifies it and sells it through its approved distributors. Maintenance shops fit the kits during routine wheel changes, so airlines lose no extra time. We will also build awareness at events such as MRO Europe and through university partners.</p></article>
-<article class="biz-card"><span class="biz-n">iv.</span><h3>Who else is trying</h3>
-<p>Air-powered pre-rotation uses small vanes to catch the airflow. It needs no electronics, but the wheel speed it reaches depends on the wind, turbulence and bearing friction, and wheels behind others get less air. Airbus has patented an electric landing gear drive that can also spin the wheels, but it needs a gearbox, a drive pinion and a locking mechanism, and it has not been adopted since it was filed in 2013. Retreading and runway rubber removal only deal with the damage afterwards. SpinTouch does one job with a simple motor. Our biggest challenges are weight and certification.</p>
-<p class="biz-src"><a href="https://www.scribd.com/document/398913388/AIR5800-pdf" target="_blank" rel="noopener">SAE AIR5800</a> &middot; <a href="https://patents.google.com/patent/GB2518605A" target="_blank" rel="noopener">Airbus patent GB2518605A</a></p></article>
-<article class="biz-card"><span class="biz-n">v.</span><h3>Funding</h3>
-<p>Our first step is a treadmill test rig, which needs about $320 for parts, materials and a 10% contingency. To build and test it, we are funding ourselves through holiday jobs, Shrewsbury School and government funds for student innovators, along with sponsorship from local engineering and aviation companies. Safety testing and approval from EASA and the FAA cost far more than a student team can raise, so after our prototype results we will work with universities on a full-size unit and then license SpinTouch to a wheel and brake supplier, which would fund certification and pay us a royalty on every kit.</p></article>
+<p class="biz-lead">We license SpinTouch to wheel and brake makers, who build, certify and sell it. We earn a royalty on every kit, which keeps our own costs and risks low.</p>
+<div class="biz-row">
+<div class="biz-item"><span class="bz-k">who pays</span><b>Airlines and tyre makers</b><p>Cargo and short-haul airlines first. Tyre makers that lease tyres per landing gain from every extra landing too.</p></div>
+<div class="biz-item"><span class="bz-k">price</span><b>$5,000 a wheel kit</b><p>About $3,000 to make, so a 40% margin. An A320 needs four.</p></div>
+<div class="biz-item"><span class="bz-k">payback</span><b>About 2 to 3 years</b><p>An A320 saves $6,800 to $11,700 a year, after paying for the extra fuel.</p></div>
+<div class="biz-item"><span class="bz-k">first step</span><b>A cargo airline trial</b><p>Counting landings per tyre before and after, then licensing to a supplier such as Safran or Collins Aerospace.</p></div>
 </div>
+<details class="biz-more"><summary>see our working</summary>
+<div class="biz-work"><span>tyre saving: $12,500 to $17,400 per A320 a year (see The numbers above)</span><span>4 kits &times; 14 kg = 56 kg, and 735 kg burns 60 kg more fuel per 1,000 nm flight</span><span>56 &times; 60 &divide; 735 &asymp; 4.6 kg &times; 1,730 flights &asymp; 7,900 kg &times; &euro;0.64 &asymp; $5,660 a year</span><span>net saving &asymp; $6,800 to $11,700 a year</span><span>4 kits &times; $5,000 = $20,000, so $20,000 &divide; $11,700 &asymp; 1.7 years to $20,000 &divide; $6,800 &asymp; 2.9 years</span></div>
+<p class="biz-src"><a href="https://www.frasersaerospace.com/wp-content/uploads/2023/12/Fuel-Economy-Files-Master-File-1.pdf" target="_blank" rel="noopener">Airbus fuel economy data</a> &middot; <a href="https://ansperformance.eu/economics/cba/standard-inputs/latest/chapters/conversions.html" target="_blank" rel="noopener">EUROCONTROL fuel price</a></p>
+</details>
 </section>
 
 <style>@media (min-width: 1101px) { .next-band2 { grid-template-columns: repeat(4, 1fr); } }</style>

@@ -27,22 +27,26 @@ button,select,input{font:inherit;color:inherit}
 #analysis .figrow,#analysis .fig:not(.failbox){display:none}
 .notes{background:#f3efe6 !important;background-image:linear-gradient(#e4ddcf 1px,transparent 1px),linear-gradient(90deg,#e4ddcf 1px,transparent 1px) !important;background-size:24px 24px !important;color:#33403e !important;border-top:1px solid #d8cfbe}
 .notes h2,.notes summary{color:#14201e !important}
-/* simulator controls in the same paper style as the rest of the site */
+/* simulator controls: teal glass like the rest of the site, with handwritten labels */
 :root,:root[data-theme=dark]{color-scheme:light}
-.side,.tele{background:rgba(255,253,248,.95) !important;border:1px solid #d8cfbe !important;border-radius:0 !important;color:#1d2422 !important;box-shadow:0 18px 40px -26px rgba(0,0,0,.45)}
-.side h3{color:#8a7f6a !important}
-.scen button{background:#fffdf8 !important;border:1px solid #e4ddcf !important;border-radius:0 !important;color:#14201e !important}
-.scen button[aria-pressed=true]{border-color:#fd5901 !important;background:#fff1e6 !important}
-.scen small,.honest{color:#6b6453 !important}
-.row label{color:#33403e !important}
-.seg{border-color:#d8cfbe !important;border-radius:0 !important}.seg button{color:#33403e !important;border-radius:0 !important}.seg button[aria-pressed=true]{color:#fff !important}
-.wh{background:#f3efe6 !important;color:#6b6453 !important;border-radius:0 !important}.wh .g{background:#e4ddcf !important;border-radius:0 !important}.wh b{color:#14201e !important}
-.tele dd,.tele b{color:#14201e !important}.tele dt,.tele h3{color:#6b6453 !important}
-.cams button,.chip{background:rgba(255,253,248,.93) !important;color:#14201e !important;border:1px solid #d8cfbe !important;border-radius:0 !important}
-.cams button[aria-pressed=true]{background:#fd5901 !important;border-color:#fd5901 !important;color:#fff !important}
-.bar3{background:rgba(255,253,248,.93);border:1px solid #d8cfbe;padding:6px 16px 6px 6px}
-@media(min-width:861px){.bar3{bottom:16px !important}.camcap{bottom:90px !important}.cams{bottom:118px !important}.tele{bottom:172px !important}}
-.scrub .lbl{color:#6b6453 !important}.readout{color:#14201e !important}
+.side,.tele{background:linear-gradient(160deg,rgba(0,100,102,.82),rgba(0,52,54,.86)) !important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18) !important;border-radius:0 !important;color:#eef6f5 !important;box-shadow:0 22px 50px -24px rgba(0,0,0,.6)}
+.side h3,.tele h4{font-family:"Caveat",cursive !important;font-size:26px !important;font-weight:700 !important;color:#ffb88a !important;margin:0 0 8px !important;letter-spacing:0 !important;text-transform:none !important}
+.scen button{background:rgba(255,255,255,.06) !important;border:1px solid rgba(255,255,255,.16) !important;border-radius:0 !important;color:#fff !important;font-family:"Caveat",cursive !important;font-size:21px !important;line-height:1.1 !important}
+.scen button[aria-pressed=true]{border-color:#fd5901 !important;background:rgba(253,89,1,.28) !important}
+.scen small{font-family:Inter,sans-serif !important;color:#cfe3e1 !important}
+.honest{color:#bcd3d0 !important}
+.row label{font-family:"Caveat",cursive !important;font-size:20px !important;color:#eef6f5 !important}
+.row label b{font-family:"Caveat",cursive;color:#ffb88a}
+.seg{border:1px solid rgba(255,255,255,.2) !important;border-radius:0 !important}.seg button{color:#eef6f5 !important;border-radius:0 !important}
+.wh{background:rgba(0,0,0,.18) !important;color:#cfe3e1 !important;border-radius:0 !important}.wh .g{background:rgba(255,255,255,.1) !important;border-radius:0 !important}.wh b{color:#fff !important}
+.tele dt{color:#cfe3e1 !important}.tele dd{color:#fff !important}
+@media(min-width:861px){.side{top:70px !important;max-height:calc(100% - 170px) !important}.cams{right:380px}}
+.cams button,.chip{background:linear-gradient(160deg,rgba(0,100,102,.85),rgba(0,52,54,.88)) !important;color:#fff !important;border:1px solid rgba(255,255,255,.2) !important;border-radius:0 !important;font-family:"Caveat",cursive !important;font-size:18px !important;padding:3px 11px !important;min-height:36px !important}
+.cams button[aria-pressed=true]{background:#fd5901 !important;border-color:#fd5901 !important}
+.camcap{font-family:"Caveat",cursive !important;font-size:21px !important}
+.bar3{background:linear-gradient(160deg,rgba(0,100,102,.8),rgba(0,52,54,.85));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);padding:6px 16px 6px 6px}
+@media(min-width:861px){.bar3{bottom:16px !important}.camcap{bottom:90px !important}.cams{bottom:118px !important}.tele{bottom:214px !important}}
+.scrub .lbl{color:#cfe3e1 !important}.readout{color:#fff !important}
 </style>
 </head>
 <body>
