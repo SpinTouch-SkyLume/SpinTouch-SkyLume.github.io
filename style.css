@@ -105,7 +105,9 @@ section.impact, section.team, section.contact { padding: 110px 5vw; }
 @keyframes wheel { 0% { opacity: 0; top: 8px; } 40% { opacity: 1; } 100% { opacity: 0; top: 24px; } }
 
 @media (max-width: 720px) {
-  .nav nav a:not(.nav-cta) { display: none; }
+  .nav nav { gap: 14px; overflow-x: auto; scrollbar-width: none; max-width: calc(100vw - 96px); }
+  .nav nav::-webkit-scrollbar { display: none; }
+  .nav nav a { font-size: .85rem; white-space: nowrap; }
   .caption, .ftext { left: 4vw; right: 4vw; max-width: none; bottom: 5vh; padding: 16px 18px; }
   .caption h2 { font-size: 1.25rem; }
   .gauge { width: 130px; height: 130px; right: 4vw; top: 90px; }
@@ -196,7 +198,6 @@ body.inner .team, body.inner .contact { padding-top: 80px; }
   .story, .parts, .work-row, .step { grid-template-columns: 1fr; }
   .work-row.flip .work-text, .step:nth-child(even) video { order: 0; }
   .parts-media { position: static; }
-  .nav nav a:not(.nav-cta) { display: none; }
 }
 .stat-strip { display: grid; gap: 14px; }
 .stat-strip div { background: #fff; border-radius: 18px; padding: 20px 24px; box-shadow: 0 12px 34px rgba(0,95,96,.1); border-left: 6px solid var(--orange-1); }

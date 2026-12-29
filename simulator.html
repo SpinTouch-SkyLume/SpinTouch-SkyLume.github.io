@@ -20,7 +20,8 @@ button,select,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
-<style>.sitenav{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;margin-bottom:16px;font-size:14px}.sitenav a{color:#c6d3d1;text-decoration:none}.sitenav a:hover,.sitenav a.on{color:#fff}.sitenav a.on{border-bottom:2px solid var(--or)}.sitenav .sn-logo img{height:40px;display:block}.hero .tl .brand{display:none}</style>
+<style>.sitenav{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;margin-bottom:16px;font-size:14px}.sitenav a{color:#c6d3d1;text-decoration:none}.sitenav a:hover,.sitenav a.on{color:#fff}.sitenav a.on{border-bottom:2px solid var(--or)}.sitenav .sn-logo img{height:40px;display:block}.hero .tl .brand{display:none}
+.sitenav{position:fixed;top:0;left:0;right:0;z-index:60;margin:0;padding:10px 24px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:rgba(9,18,20,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08);transition:transform .4s ease}.sitenav::-webkit-scrollbar{display:none}.sitenav a{white-space:nowrap}.sitenav.away{transform:translateY(-110%)}.hero .tl{top:76px}</style>
 </head>
 <body>
 <style>
@@ -626,5 +627,7 @@ if (window.gsap && window.ScrollTrigger && !matchMedia('(prefers-reduced-motion:
 } else document.querySelectorAll('.rv').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
 }
 </script>
+<script>/* the page menu hides while you scroll down and comes back as soon as you scroll up */
+(()=>{const n=document.querySelector('.sitenav');if(!n)return;let last=scrollY;addEventListener('scroll',()=>{const y=scrollY;if(y>last+4&&y>120)n.classList.add('away');else if(y<last-4||y<120)n.classList.remove('away');last=y;},{passive:true});})();</script>
 </body>
 </html>
