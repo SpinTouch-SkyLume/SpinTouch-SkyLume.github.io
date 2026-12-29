@@ -236,38 +236,6 @@ body.inner .team, body.inner .contact { padding-top: 80px; }
 .stat-strip div { background: none !important; border: 0 !important; border-left: 2px solid var(--orange-1) !important; padding: 4px 18px !important; box-shadow: none !important; }
 .stat-strip b { font-size: 2rem; }
 @media (max-width: 700px) { .stat-strip { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
-
-/* ---------- one style for every page: lab-notebook paper ---------- */
-.page-head,.steps,.safe,.sources,section.team,section.contact,.next-band2,.footer,.next-steps,.model-credits{background-color:#f3efe6 !important;background-image:linear-gradient(#e4ddcf 1px,transparent 1px),linear-gradient(90deg,#e4ddcf 1px,transparent 1px) !important;background-size:24px 24px !important;color:#1d2422}
-body.inner .nav{background:rgba(10,20,22,.93)}
-.page-head{padding:130px 6vw 54px !important;min-height:0 !important;border-bottom:1px solid #d8cfbe}
-.page-head .head-sky,.page-head::after{display:none !important}
-.page-head h1{color:#14201e !important;font-family:"Fraunces",Georgia,serif !important;font-style:normal !important;font-weight:400 !important;text-shadow:none !important;font-size:clamp(2.4rem,5vw,4.2rem) !important}
-.page-head h1 .ab{font-family:inherit !important;font-style:italic !important;color:#d14a00}
-.page-head .eyebrow{font-family:"Caveat",cursive !important;font-size:1.8rem !important;letter-spacing:0 !important;text-transform:none !important;color:#d14a00 !important;font-weight:700}
-.page-head .lead{color:#33403e !important;max-width:640px}
-.steps .big,.safe .big,.sources .big{color:#14201e !important}
-.step-text h3{color:#14201e !important}
-.step-text p{color:#33403e !important}
-.step-n{color:#d14a00 !important}
-.step video,.step img{border:1px solid #d8cfbe;box-shadow:0 18px 40px -26px rgba(40,30,10,.35) !important}
-.safe-card,.src,.card,.next-card2{background:#fffdf8 !important;border:1px solid #d8cfbe !important;border-radius:0 !important;box-shadow:0 18px 40px -28px rgba(40,30,10,.35) !important}
-.safe-card{border-left:4px solid #d14a00 !important}
-.src{border-top:3px solid #1d7f81 !important}
-.safe-card h3,.src-who,.card h3{color:#14201e !important}
-.safe-card p,.src p{color:#33403e !important}
-.card:hover{transform:translateY(-3px)}
-.contact .section-title,.tab-intro,.form-status{color:#1d2422 !important}
-.tab{border:1px solid #c9bfa9 !important;color:#1d2422 !important;border-radius:0 !important;background:#fffdf8 !important}
-.tab.active{background:#d14a00 !important;border-color:#d14a00 !important;color:#fff !important}
-.form input,.form textarea{border:1px solid #d8cfbe !important;border-radius:0 !important;background:#fffdf8 !important}
-.next-band2{gap:16px;padding:60px 5vw}
-.next-card2{color:#14201e !important;padding:34px 28px !important}
-.next-card2 small{color:#8a7f6a !important}
-.next-card2 p{color:#4d5856 !important}
-.next-card2:hover{color:#fff !important}.next-card2:hover small,.next-card2:hover p{color:#fff !important}
-.footer{border-top:1px solid #d8cfbe;color:#4d5856 !important}
-.footer a,.credits a{color:#d14a00 !important}
 /* the business */
 .biz{padding:90px 6vw}
 .biz .hand2{font-family:"Caveat",cursive;font-weight:700;color:#d14a00;font-size:2rem;line-height:1;margin:0 0 6px}
