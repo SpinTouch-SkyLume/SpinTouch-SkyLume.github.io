@@ -12,6 +12,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { fitModels } from './models.js';
 import { mergeVertices, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const canvas = document.getElementById('stage3d');
@@ -23,7 +24,7 @@ const lowGPU = (() => { if (params.has('low')) return true; if (params.has('high
   const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return true;
   const dbg = gl.getExtension('WEBGL_debug_renderer_info'); const r = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
   return /swiftshader|llvmpipe|software|intel\(r\) (hd|uhd) graphics [2-6]/i.test(r) || (navigator.hardwareConcurrency || 4) <= 2; })();
-const Q = lowGPU ? { dpr: .7, cloudSteps: 22, cloudScale: .35, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5, 1600 / Math.max(1, innerWidth)), cloudSteps: 28, cloudScale: .4, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
+const Q = lowGPU ? { dpr: .7, cloudSteps: 14, cloudScale: .3, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5, 1600 / Math.max(1, innerWidth)), cloudSteps: 18, cloudScale: .33, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Q.dpr);
@@ -252,7 +253,7 @@ const cloudMat = new THREE.ShaderMaterial({
     const float Y0 = ${CLOUD.y0.toFixed(1)}, Y1 = ${CLOUD.y1.toFixed(1)};
     float dens(vec3 p){ float h = (p.y - Y0) / (Y1 - Y0); float shape = smoothstep(0., .25, h) * smoothstep(1., .55, h);
       vec3 q = p * .00042 + vec3(uTime * .004, 0., uTime * .001); float base = fbmT(q);
-      float d = clamp((base - .5) * 3.4, 0., 1.) * shape; if (d <= 0.) return 0.;
+      float d = clamp((base - .57) * 3.4, 0., 1.) * shape; if (d <= 0.) return 0.;
       d -= fbmT(p * .0021 + uTime * .01) * .35 * (1. - d); return clamp(d, 0., 1.) * .025; }
     void main(){ vec3 ro = cameraPosition, rd = normalize(vW - ro);
       if (abs(rd.y) < 1e-3) discard;
@@ -312,6 +313,7 @@ for (const sd of [-1, 1]) {
   const fin = sh(new THREE.Mesh(fg, teal)); fin.position.y = 1.6; plane.add(fin);
   const strobe = new THREE.Mesh(new THREE.SphereGeometry(.18, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 1).multiplyScalar(14), toneMapped: false })); strobe.position.set(-19.3, 9.25, 0); plane.add(strobe); navLights.push(strobe);
   const bcn = new THREE.Mesh(new THREE.SphereGeometry(.2, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .05, .02).multiplyScalar(10), toneMapped: false })); bcn.position.set(2, -2.05, 0); plane.add(bcn); navLights.push(bcn); }
+const bodyParts = plane.children.slice();
 // landing lights with volumetric beams
 const beamMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uI: { value: 0 } },
   vertexShader: `varying float vY; varying vec3 vN, vV; void main(){ vY = uv.y; vec4 mv = modelViewMatrix*vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
@@ -348,6 +350,7 @@ for (const sd of [-1, 1]) { const pv = new THREE.Group(); pv.position.set(-1.4, 
 const nosePivot = new THREE.Group(); nosePivot.position.set(13.6, -2, 0); plane.add(nosePivot);
 { const ns = sh(new THREE.Mesh(new THREE.CylinderGeometry(.12, .14, 2.6, 12), metal)); ns.position.y = -1.3; nosePivot.add(ns);
   for (const k of [-1, 1]) { const w = makeWheel(.38); w.position.set(0, -2.62, k * .3); if (k < 0) { w.rotation.y = Math.PI; w.userData.flip = true; } nosePivot.add(w); noseWheels.push(w); } }
+fitModels(THREE, { plane, bodyParts, navLights, mainWheels, noseWheels, pivots, nosePivot, white, metal, sh }).catch(e => console.warn('model', e));
 function gearOut(r) { pivots.forEach(pv => { pv.rotation.x = pv.userData.sd * (1 - r) * Math.PI / 2; pv.position.y = -1.85 + .75 * (1 - r); }); nosePivot.rotation.z = (1 - r) * Math.PI / 2; }
 
 /* ---------- post: bloom + one cinematic lens pass ---------- */
