@@ -409,7 +409,7 @@ function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h
 addEventListener('resize', resize); resize();
 let target = 0, cur = 0, visible = true;
 function progress() { const r = journey.getBoundingClientRect(); return clamp(-r.top / (journey.offsetHeight - innerHeight)); }
-new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { rootMargin: '200px' }).observe(journey);
+new IntersectionObserver(e => { visible = e[0].isIntersecting; canvas.style.visibility = visible ? '' : 'hidden'; }, { rootMargin: '200px' }).observe(journey);   // off screen: stop drawing and hide the canvas
 window.__cinema = { THREE, scene, clouds, cloudPass, bloom, lens, renderer, camera, setP: p => { target = cur = p; }, render: (p, dt = 1 / 30) => { frame(p, dt); composer.render(); } };
 const fpsLog = []; let tier = 0, lastT0 = performance.now(), noWet = false;
 let settle = 0, skip = false, shadowP = -1, shadowTick = 0;

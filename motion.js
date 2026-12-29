@@ -34,6 +34,7 @@
     const stage = journey.querySelector('.journey-stage'), chapters = [...journey.querySelectorAll('.chapter')], intro = journey.querySelector('.c-intro');
     const brandParts = [];
     function tickJourney() {
+      { const rr = journey.getBoundingClientRect(); if (rr.bottom < -50 || rr.top > innerHeight + 50) { requestAnimationFrame(tickJourney); return; } }   // off screen: skip the work
       const r = journey.getBoundingClientRect(), p = clamp(-r.top / (journey.offsetHeight - innerHeight));
       stage.classList.toggle('letterbox', p > .015 && p < .995); stage.classList.toggle('show-hud', p > .11);
       chapters.forEach(c => { if (c === intro) return; const a = +c.dataset.in, b = +c.dataset.out, span = b - a;
