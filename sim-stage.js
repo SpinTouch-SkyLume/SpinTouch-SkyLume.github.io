@@ -467,13 +467,17 @@ let markDirty = false, markTick = 0;   // the rubber-mark texture is sent to the
 
 /* cameras */
 const CAMS = {
-  chase:  (P, t) => ({ p: [TD + 260, 1.7, -95], l: [P.x - 2, P.y - .8, 0], fov: 14 }),      // a plane spotter at the runway edge with a long lens
+  chase:  (P, t) => ({ p: [P.x - 62, P.y + 6, -34], l: [P.x - 9, P.y - 1.5, 7], fov: 30 }),
+  spotter:(P, t) => ({ p: [TD + 260, 1.7, -95], l: [P.x - 2, P.y - .8, 0], fov: 14 }),      // a plane spotter at the runway edge with a long lens
   wheels: (P, t) => ({ p: [P.x + 2.6, 1.1, -11.5], l: [P.x - 1.8, .7, -3.8], fov: 30 }),
   side:   (P, t) => ({ p: [P.x - 4, 3, -48], l: [P.x + 2, 2.6, 0], fov: 32 }),
   above:  (P, t) => ({ p: [P.x - 2, 110, 0], l: [P.x - 2, 0, 0], fov: 30, up: [1, 0, 0] }),
   low:    (P, t) => ({ p: [TD + 60, .6, 9], l: [P.x, 2, 0], fov: 26 }),
+  gear:   (P, t) => ({ p: [P.x - 48, P.y - 3.7, 0], l: [P.x - 1.4, P.y - 4.4, 0], fov: 18 }),                // behind the main gear: all four main wheels side by side
+  front:  (P, t) => ({ p: [P.x + 70, 2.2, 6], l: [P.x - 2, P.y - 2.6, 0], fov: 24 }),          // head-on, low, moving with the aircraft
+  tyre:   (P, t) => ({ p: [P.x + 2.5, .35, -9.8], l: [P.x - 1.6, .55, -4.3], fov: 26 }),       // level with the left outer tyre's contact patch
 };
-const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(); let camCut = true;
+let camFrom = 'chase', camBlend = 1, camT0 = 0;
 let camMode = 'chase', mag = 40, worksMask = [1, 1, 1, 1], prespin = .5, wetOn = false;
 const spin = [0, 0, 0, 0]; const lastW = [null, null, null, null];
 const tmp = new THREE.Vector3(), prevCam = new THREE.Vector3(), prevLook = new THREE.Vector3(), sunW = new THREE.Vector3();
@@ -516,8 +520,10 @@ function frame(trace, t, dt) {
   idle += dt; navLights[2].visible = false; navLights[3].visible = (idle % 2.4) < 1.2;
   rabbit.forEach(l => { l.visible = false; });
   // camera, with the sideways movement kept honest: we follow along the runway only
-  const P = plane.position, c = CAMS[camMode](P, t);
-  camera.up.set(...(c.up || [0, 1, 0])); { const k = camCut ? 1 : 1 - Math.exp(-dt * 5); camPos.lerp(tmp.set(...c.p), k); camLook.lerp(tmp.set(...c.l), k); camCut = false; } camera.position.copy(camPos); camera.lookAt(camLook); if (camera.fov !== c.fov) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
+  const P = plane.position; let c = CAMS[camMode](P, t);
+  if (camBlend < 1) { camBlend = Math.min(1, (performance.now() - camT0) / 1200); const e = ease(camBlend), c0 = CAMS[camFrom](P, t);   // glide between shots, but always locked on the aircraft
+    c = { p: c0.p.map((v, i) => lerp(v, c.p[i], e)), l: c0.l.map((v, i) => lerp(v, c.l[i], e)), fov: lerp(c0.fov, c.fov, e), up: e < .5 ? c0.up : c.up }; }
+  camera.up.set(...(c.up || [0, 1, 0])); camera.position.set(...c.p); camera.lookAt(tmp.set(...c.l)); if (camera.fov !== c.fov) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
   sun.position.copy(P).addScaledVector(sunDir, 900); sun.target.position.copy(P);
   sunW.copy(camera.position).addScaledVector(sunDir, 10000).project(camera);
   lens.uniforms.uSun.value.set(sunW.x * .5 + .5, sunW.y * .5 + .5); lens.uniforms.uSunVis.value = !PR.on && sunW.z < 1 && Math.abs(sunW.x) < 1.6 && Math.abs(sunW.y) < 1.6 ? 1 : 0;
@@ -528,7 +534,7 @@ function frame(trace, t, dt) {
 }
 let idle = 0;
 function resetRun() { sHead = 0; aBirth.fill(-99); sg.attributes.birth.needsUpdate = true; mx.clearRect(0, 0, MW, MH); mTex.needsUpdate = true; lastW.fill(null); lastT = -9; }
-function resize() { const r = canvas.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); lens.uniforms.uAspect.value = w / h; { const pr = renderer.getPixelRatio(); lens.uniforms.uTexel.value.set(1 / (w * pr), 1 / (h * pr)); } }
+function resize() { const r = canvas.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); camera.aspect = w / h; { const off = w > 860 ? w * .03 : 0; if (off) camera.setViewOffset(w, h, -off, 0, w, h); else camera.clearViewOffset(); } camera.updateProjectionMatrix(); lens.uniforms.uAspect.value = w / h; { const pr = renderer.getPixelRatio(); lens.uniforms.uTexel.value.set(1 / (w * pr), 1 / (h * pr)); } }
 new ResizeObserver(resize).observe(canvas); resize();
 let noWet = false, shT = -99, shCam = '', shTick = 0, tier = 0; const fts = []; let lastF = performance.now();
 // dynamic resolution: aim for a smooth 60 fps by nudging the render size up or down a little at a time
@@ -544,7 +550,7 @@ window.Stage = {
   frame: (trace, t, dt) => { frame(trace, t, dt);
     renderer.shadowMap.needsUpdate = t !== shT || camMode !== shCam || false; shT = t; shCam = camMode;   // shadows: every other frame while moving   // shadows only redrawn when the aircraft moves
     composer.render(); adapt(); },
-  set: o => { if (o.wet != null) wetOn = o.wet; if (o.cam) camMode = o.cam; if (o.mag != null) mag = o.mag; if (o.works) worksMask = o.works; if (o.prespin != null) prespin = o.prespin; },
+  set: o => { if (o.wet != null) wetOn = o.wet; if (o.cam && o.cam !== camMode && CAMS[o.cam]) { camFrom = camMode; camMode = o.cam; camBlend = 0; camT0 = performance.now(); } if (o.mag != null) mag = o.mag; if (o.works) worksMask = o.works; if (o.prespin != null) prespin = o.prespin; },
   reset: resetRun, lowGPU,
 };
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); window.dispatchEvent(new Event('stage-lost')); });

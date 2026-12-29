@@ -38,6 +38,8 @@ button,select,input{font:inherit;color:inherit}
 .cams{position:absolute;left:24px;bottom:96px;display:flex;gap:6px;flex-wrap:wrap}
 .cams button,.chip{background:rgba(10,20,22,.86);border:1px solid rgba(255,255,255,.14);color:#eef3f1;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
 .cams button[aria-pressed=true]{background:var(--or);border-color:var(--or)}
+.camcap{position:absolute;left:24px;bottom:62px;margin:0;color:rgba(255,255,255,.86);font-size:13px;text-shadow:0 1px 8px rgba(0,0,0,.7);max-width:min(640px,calc(100% - 48px))}
+@media(max-width:860px){.camcap{position:static;margin:6px 16px 0;color:var(--ink,#cfd8d6);text-shadow:none}}
 .bar3{position:absolute;left:24px;right:24px;bottom:22px;display:flex;align-items:center;gap:12px}
 .bar3 .tbtn{width:52px;height:52px;border-radius:50%;border:0;background:var(--or);color:#fff;cursor:pointer;flex:none;display:grid;place-items:center}
 .bar3 .tbtn svg{width:20px;height:20px}
@@ -77,6 +79,7 @@ button,select,input{font:inherit;color:inherit}
     <p class="lede">This is a single A320 touchdown, worked out separately for each of the four main wheels. You can choose which motors fail, switch between cameras and drag the slider to move back and forth through the first three seconds on the runway.</p>
   </div>
   <div class="cams" id="cams"></div>
+  <p class="camcap" id="camcap"></p>
   <div class="tele"><h4>Live readout of the aircraft</h4><dl id="tele"></dl></div>
   <div class="bar3">
     <button class="tbtn" id="go" aria-label="Play touchdown"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 3l12 7-12 7z"/></svg></button>
@@ -395,7 +398,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px;c
 </script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script type="module" src="sim-stage.js?v=2912d"></script>
+<script type="module" src="sim-stage.js?v=2912e"></script>
 <script>
 {
 const S = window.SpinSim;
@@ -407,7 +410,8 @@ const SC = [
   { id: 'matched', name: 'Left failed, right switched off', short: 'Both sides off', note: 'The left side failed, so the controller turns the right side off too', work: [0, 0, 0, 0] },
   { id: 'crosswind', name: 'Today, crosswind landing', short: 'Crosswind (today)', note: 'A normal landing today, with the left gear down 0.4 s before the right', work: [0, 0, 0, 0], delayRight: 0.4 },
 ];
-const CAM = [['chase', 'Chase'], ['wheels', 'Wheels close up'], ['side', 'Side'], ['above', 'From above'], ['low', 'Runway level']];
+const CAM = [['chase', 'Chase'], ['spotter', 'Spotter'], ['front', 'Head-on'], ['side', 'Side'], ['gear', 'All four wheels'], ['wheels', 'Left gear'], ['tyre', 'Tyre contact'], ['above', 'From above'], ['low', 'Runway level']];
+const CAPS = { chase: 'Following the whole aircraft from behind and to the left.', spotter: 'A long lens from the runway edge, the way plane spotters film landings.', front: 'Head-on and low: watch the nose stay straight, or drift in the failure cases.', side: 'Side on to the aircraft, at runway level.', gear: 'From behind the main gear: all four main wheels in one shot, left to right.', wheels: 'The left main gear close up, with both left wheels.', tyre: 'Level with the left outer tyre where it meets the runway: watch for smoke and skid marks.', above: 'Straight down from above: any sideways drift shows against the centre line.', low: 'A fixed camera on the runway just past the touchdown point.' };
 const WN = ['Left outer', 'Left inner', 'Right inner', 'Right outer'], WS = ['L out', 'L in', 'R in', 'R out'];
 const WC = ['#d14a00', '#f08a4b', '#1d7f81', '#5fb8b8'], INK = '#1d2422', MUTE = '#6b6453', GRID = '#e8e1d3';
 const st = { sc: 'all', pre: 0.5, surface: 'dry', pilot: true, mag: 10, slow: true, cam: 'chase' };
@@ -434,7 +438,7 @@ $('wheels').innerHTML = WS.map((n, i) => `<div class="wh">${n}<div class="g"><i 
 
 function marks() {
   const set = (sel, f) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', f(b)));
-  set('#scen button', b => b.dataset.id === st.sc); set('#cams button', b => b.dataset.k === st.cam);
+  set('#scen button', b => b.dataset.id === st.sc); set('#cams button', b => b.dataset.k === st.cam); if ($('camcap')) $('camcap').textContent = CAPS[st.cam] || '';
   set('#surf button', b => b.dataset.v === st.surface); set('#pil button', b => (b.dataset.v === '1') === st.pilot);
   $('slow').setAttribute('aria-pressed', st.slow); $('slow').textContent = st.slow ? 'Slow motion' : 'Real time';
   $('preV').textContent = Math.round(st.pre * 100) + '%'; $('magV').textContent = '×' + st.mag;
