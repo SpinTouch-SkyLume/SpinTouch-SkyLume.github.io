@@ -78,6 +78,9 @@ nodes.forEach((n,k)=>{n.addEventListener('click',()=>{auto=false;show(k)});n.add
 const io=new IntersectionObserver(e=>{clearInterval(timer);if(e[0].isIntersecting)timer=setInterval(()=>{if(auto)show((cur+1)%D.length)},4200)});io.observe(document.getElementById('who'));
 show(0);});
 </script>
+<script>
+addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.irow p .hw').forEach(h=>{h.hidden=true;const b=document.createElement('button');b.type='button';b.className='hwbtn';b.textContent='see our working';b.setAttribute('aria-expanded','false');b.onclick=()=>{h.hidden=!h.hidden;b.setAttribute('aria-expanded',String(!h.hidden));};h.before(b);});});
+</script>
 </head>
 <body class="home">
 
@@ -223,7 +226,17 @@ show(0);});
 <h3>Who it's for</h3>
 <p>Our first customers are short-haul and cargo airlines, whose aircraft land several times a day and wear tyres out fastest. Many airlines lease their tyres from makers such as Michelin and Goodyear and pay per landing, which makes tyre makers natural partners, because longer tread life goes straight into their contracts. After that comes every airline flying the A320 and 737 families, the most common airliners in the world.</p></article>
 <article class="why-panel"><h3>The numbers</h3>
-<p>The average A320 makes about 1,730 landings a year, and a main tyre lasts 300 to 450 of them, so each aircraft goes through around 18 main tyres every year. Published research puts between a quarter and a third of all tyre wear in the skid at touchdown, and shows that this wear falls with the square of the speed gap. Spinning the wheels up to half speed removes about three quarters of that skid wear. That could make each tyre last 25% to 39% longer and save four to five main tyre changes per aircraft every year. Trade analysts put the cost of an A320's four main tyres at about $36 per landing in 2022, so that saving is worth roughly $12,500 to $17,400 per aircraft each year. These are estimates from published studies, and our treadmill tests will measure the real figure.</p>
+<p>Here is how one tyre change becomes a yearly saving for each A320. These are estimates from published studies, and our treadmill tests will measure the real figure.</p>
+<ol class="ladder">
+<li><b>1,730</b><span>landings a year for an average A320</span></li>
+<li><b>18</b><span>main tyres used each year, as each lasts 300 to 450 landings</span></li>
+<li><b>27&ndash;37%</b><span>of all tyre wear happens in the skid at touchdown</span></li>
+<li><b>75%</b><span>less skid wear when the wheels are spun up to half speed</span></li>
+<li><b>25&ndash;39%</b><span>longer tyre life, so 4 to 5 fewer tyre changes a year</span></li>
+<li><b>$36</b><span>per landing for the four main tyres (2022 prices)</span></li>
+<li class="res"><b>$12.5&ndash;17.4k</b><span>saved per aircraft each year</span></li>
+</ol>
+<details class="biz-more"><summary>see our working</summary>
 <div class="working" aria-label="Our working">
 <span>4.73 landings a day &times; 365 &asymp; 1,730 landings a year</span>
 <span>4 main tyres &times; 1,730 &divide; 375 landings each &asymp; 18 tyres a year</span>
@@ -238,6 +251,7 @@ show(0);});
 <span>0.20 &times; $62,300 &asymp; $12,500 &nbsp; and &nbsp; 0.28 &times; $62,300 &asymp; $17,400</span>
 <span class="ans">about 4 to 5 fewer main tyre changes, roughly $12,500 to $17,400 per aircraft per year</span>
 </div>
+</details>
 <p class="src-line">Sources: Airbus fleet figures, Air Canada via Jalopnik, Mahjouri, Shabani and Skote (2022), Alroqi and Wang (2015), Aircraft Commerce (2022). <a href="research.html">See them on our Research page</a>.</p></article>
 <article class="why-panel"><h3>Protecting it</h3>
 <p>Patents for pre-spinning aircraft wheels go back to the 1940s, so we don't claim the idea itself. What we will protect is our own design: our control method, and the way the motor and clutch fit beside the brake. Before filing, we plan a professional prior-art search, and our controller tuning will stay a trade secret. In aviation, the strongest protection is certification itself, because competitors need years to catch up with the first approved system.</p></article>
@@ -257,6 +271,13 @@ show(0);});
 .biz-item p{color:#4d5856;font-size:.95rem;line-height:1.5;margin:0}
 .biz-vs{margin:18px 0 0;color:#33403e;max-width:760px;line-height:1.6}.biz-vs .bz-k{display:inline;margin-right:8px}.biz-vs a{color:#d14a00;font-size:.85rem}
 @media(max-width:700px){.journey .render-note{display:none}}
+.ladder{list-style:none;padding:0;margin:14px 0 6px}
+.ladder li{display:flex;gap:14px;align-items:baseline;padding:7px 0;border-bottom:1px dashed #d8cfbe;color:#33403e;line-height:1.4}
+.ladder b{flex:none;min-width:118px;font-family:"Caveat",cursive;font-size:1.65rem;font-weight:700;line-height:1;color:#d14a00}
+.ladder .res b{color:#23408e}.ladder .res span{font-weight:600;color:#14201e}
+.hwbtn{display:block;margin-top:8px;background:none;border:0;padding:0;cursor:pointer;font-family:"Caveat",cursive;font-size:1.35rem;color:#23408e}
+.hwbtn::before{content:"\25B8  "}.hwbtn[aria-expanded=true]::before{content:"\25BE  "}
+.irow p .hw[hidden]{display:none}
 .biz-more{margin-top:16px}.biz-more summary{cursor:pointer;font-family:"Caveat",cursive;font-size:1.45rem;color:#23408e}
 </style>
 <p class="hand2">the business</p>
@@ -268,7 +289,7 @@ show(0);});
 <div class="biz-item"><span class="bz-k">payback</span><b>About 2 to 3 years</b><p>An A320 saves $6,800 to $11,700 a year, after paying for the extra fuel.</p></div>
 <div class="biz-item"><span class="bz-k">first step</span><b>A cargo airline trial</b><p>Counting landings per tyre before and after, then licensing to a supplier such as Safran or Collins Aerospace.</p></div>
 </div>
-<p class="biz-vs"><span class="bz-k">and the alternatives?</span>Air-powered pre-rotation sets the wheel speed from the airflow, so it cannot control it. SpinTouch reads the aircraft's groundspeed and spins each wheel to the speed it needs. <a href="https://www.scribd.com/document/398913388/AIR5800-pdf" target="_blank" rel="noopener">SAE AIR5800</a></p>
+<p class="biz-vs"><span class="bz-k">and the alternatives?</span>Air-powered pre-rotation has been tried for decades but is not used on airliners today, because it sets the wheel speed from the airflow and cannot control it. SpinTouch reads the aircraft's groundspeed and spins each wheel to the speed it needs. <a href="https://www.scribd.com/document/398913388/AIR5800-pdf" target="_blank" rel="noopener">SAE AIR5800</a></p>
 <details class="biz-more"><summary>see our working</summary>
 <div class="biz-work"><span>tyre saving: $12,500 to $17,400 per A320 a year (see The numbers above)</span><span>4 kits &times; 14 kg = 56 kg, and 735 kg burns 60 kg more fuel per 1,000 nm flight</span><span>56 &times; 60 &divide; 735 &asymp; 4.6 kg &times; 1,730 flights &asymp; 7,900 kg &times; &euro;0.64 &asymp; $5,660 a year</span><span>net saving &asymp; $6,800 to $11,700 a year</span><span>4 kits &times; $5,000 = $20,000, so $20,000 &divide; $11,700 &asymp; 1.7 years to $20,000 &divide; $6,800 &asymp; 2.9 years</span></div>
 <p class="biz-src"><a href="https://www.frasersaerospace.com/wp-content/uploads/2023/12/Fuel-Economy-Files-Master-File-1.pdf" target="_blank" rel="noopener">Airbus fuel economy data</a> &middot; <a href="https://ansperformance.eu/economics/cba/standard-inputs/latest/chapters/conversions.html" target="_blank" rel="noopener">EUROCONTROL fuel price</a></p>
