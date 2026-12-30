@@ -249,5 +249,3 @@ body.inner .team, body.inner .contact { padding-top: 80px; }
 .biz-work{font-family:"Caveat",cursive;font-size:1.3rem;line-height:1.3;color:#23408e;margin:12px 0 6px;padding-left:12px;border-left:2px solid #c9bfa9}
 .biz-work span{display:block}.biz-work .ans{display:block;color:#d14a00;font-weight:700}
 .biz-src{font-size:.82rem !important;color:#8a7f6a !important;margin-top:8px}.biz-src a{color:#d14a00}
-/* skip drawing sections that are far off screen */
-.sources,.safe,.why,.biz,.impact2,.next-band2,section.team{content-visibility:auto;contain-intrinsic-size:auto 900px}
