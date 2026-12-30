@@ -180,7 +180,7 @@ async function start() {
         // chromatic aberration
         float ca = dot(dir, dir) * (.01 + uZoom * .05); col.r = mix(col.r, texture2D(tDiffuse, uv + dir * ca).r, .8); col.b = mix(col.b, texture2D(tDiffuse, uv - dir * ca).b, .8);
         // god rays from the globe
-        vec2 d = dir / 32. * .95; vec2 c = uv - d * h12(uv * 731. + fract(uT)); float ill = 1.; vec3 gr = vec3(0.);
+        vec2 d = dir / 32. * .95; vec2 c = uv - d * h12(uv * 731.); float ill = 1.; vec3 gr = vec3(0.);
         for (int i = 0; i < 32; i++) { c -= d; vec3 s = texture2D(tDiffuse, c).rgb; gr += min(s * max(lum(s) - 1., 0.), vec3(2.)) * ill; ill *= .93; }
         col += gr * .1 * uRays;
         // anamorphic streak
@@ -193,7 +193,7 @@ async function start() {
         col = mix(vec3(lum(col)), col, 1.08);
         col += vec3(1., .82, .6) * uFlash;
         vec2 cc = uv - .5; col *= mix(1., smoothstep(1.1, .2, length(cc * vec2(uAspect * .85, 1.))), .7);
-        col += (h12(uv * 900. + fract(uT) * 50.) - .5) * .035;
+        col += (h12(uv * 900.) - .5) * .008;   // fixed, faint grain: a grain that changes every frame read as flicker
         gl_FragColor = vec4(col, 1.); }` });
   composer.addPass(lens); composer.addPass(new OutputPass());
 
