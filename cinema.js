@@ -346,7 +346,7 @@ const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uSun: { val
       // light shafts from the sun, only when it is on screen
       if (uSunVis > .01) { vec2 d = (uv - uSun) / 16. * .9; vec2 c = uv; float ill = 1.; vec3 gr = vec3(0.);
         for (int i = 0; i < 16; i++) { c -= d; vec3 s = texture2D(tDiffuse, clamp(c, 0., 1.)).rgb; gr += min(s * max(lum(s) - 9., 0.), vec3(4.)) * ill; ill *= .9; }
-        col += gr * .05 * uSunVis; }
+        col += gr * 0. * uSunVis;   // sun shafts off: with only 16 samples they drew stacked ghost copies of bright clouds, which shimmered as the scene moved }
       // colour grade and a soft vignette
       float L = lum(col); col = mix(col, col * vec3(.86, 1.0, 1.08), (1. - smoothstep(0., .3, L)) * .4); col = mix(col, col * vec3(1.06, 1., .9), smoothstep(.45, 1.6, L) * .3);
       vec2 cc = uv - .5; col *= mix(1., smoothstep(1.1, .3, length(cc * vec2(uAspect * .8, 1.))), .4);
