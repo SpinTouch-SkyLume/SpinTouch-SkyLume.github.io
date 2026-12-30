@@ -176,8 +176,9 @@ const cloudMat = new THREE.ShaderMaterial({
       d -= fbmT(p * .0021 + uTime * .01) * .35 * (1. - d); return clamp(d, 0., 1.) * .025; }
     void main(){ vec3 ro = cameraPosition, rd = normalize(vW - ro);
       float t0 = (Y0 - ro.y) / rd.y, t1 = (Y1 - ro.y) / rd.y; float tn = max(min(t0, t1), 0.), tf = max(t0, t1);
-      if (tf <= 0. || abs(rd.y) < 1e-4) discard; tf = min(tf, tn + 16000.);
-      float stepL = (tf - tn) / uSteps; float t = tn + stepL * (.35 + .3 * hash13(vec3(gl_FragCoord.xy, 1.)));   // smaller start jitter: less grain that sparkles as the clouds drift
+      if (tf <= 0. || abs(rd.y) < 1e-4) discard;
+      float stepL = 300.; tf = min(tf, tn + stepL * uSteps);
+      float t = tn + stepL - mod(dot(ro, rd) + tn, stepL);   // samples sit at fixed places in the world, so the clouds no longer crawl and flicker as the camera moves
       float T = 1.; vec3 col = vec3(0.); float cosA = dot(rd, uSun);
       float ph = mix(.08, 1.6 / pow(1. + .64 - 1.6 * cosA, 1.5) * .35, .6) + .25;
       for (float i = 0.; i < 64.; i++) { if (i >= uSteps || T < .02) break; vec3 p = ro + rd * t; float d = dens(p);
