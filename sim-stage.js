@@ -25,7 +25,7 @@ const lowGPU = (() => { if (params.has('low')) return true; if (params.has('high
   const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return true;
   const dbg = gl.getExtension('WEBGL_debug_renderer_info'); const r = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
   return /swiftshader|llvmpipe|software|intel\(r\) (hd|uhd) graphics [2-6]/i.test(r) || (navigator.hardwareConcurrency || 4) <= 2; })();
-const Q = lowGPU ? { dpr: .7, cloudSteps: 20, cloudScale: .3, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5, 1600 / Math.max(1, innerWidth)), cloudSteps: 26, cloudScale: .33, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
+const Q = lowGPU ? { dpr: .7, cloudSteps: 20, cloudScale: .3, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5, 1600 / Math.max(1, innerWidth)), cloudSteps: 30, cloudScale: .33, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Q.dpr);
@@ -247,9 +247,9 @@ if (false) { const bm = new THREE.MeshStandardMaterial({ color: 0xa9b3b7, roughn
 const CLOUD = { y0: 1700, y1: 2500 };
 const cloudMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, side: THREE.BackSide,
-  uniforms: { uTime: { value: 0 }, uSun: { value: sunDir }, uSteps: { value: Q.cloudSteps }, tNoise: { value: noise3D }, uSky: { value: new THREE.Color(0x9fb8c6) }, uSunCol: { value: new THREE.Color(1.0, .72, .48) } },
+  uniforms: { uTime: { value: 0 }, uSun: { value: sunDir }, uSteps: { value: Q.cloudSteps }, uJit: { value: 0 }, tNoise: { value: noise3D }, uSky: { value: new THREE.Color(0x9fb8c6) }, uSunCol: { value: new THREE.Color(1.0, .72, .48) } },
   vertexShader: `varying vec3 vW; void main(){ vW = (modelMatrix*vec4(position,1.)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vW,1.); }`,
-  fragmentShader: `precision highp float; varying vec3 vW; uniform float uTime; uniform vec3 uSun, uSky, uSunCol; uniform float uSteps; uniform highp sampler3D tNoise; ${NOISE}
+  fragmentShader: `precision highp float; varying vec3 vW; uniform float uTime; uniform vec3 uSun, uSky, uSunCol; uniform float uSteps, uJit; uniform highp sampler3D tNoise; ${NOISE}
     float fbmT(vec3 p){ return texture(tNoise, p * .25).r; }
     const float Y0 = ${CLOUD.y0.toFixed(1)}, Y1 = ${CLOUD.y1.toFixed(1)};
     float dens(vec3 p){ float h = (p.y - Y0) / (Y1 - Y0); float shape = smoothstep(0., .25, h) * smoothstep(1., .55, h);
@@ -260,12 +260,12 @@ const cloudMat = new THREE.ShaderMaterial({
       if (abs(rd.y) < 1e-3) discard;
       float t0 = (Y0 - ro.y) / rd.y, t1 = (Y1 - ro.y) / rd.y; float tn = max(min(t0, t1), 0.), tf = max(t0, t1);
       if (tf <= 0. || abs(rd.y) < 1e-4) discard;
-      tf = min(tf, tn + 16000.);
-      // short steps near the camera that grow with distance: no stacked copies of the same cloud; the start offset is fixed per pixel, so a still picture stays still
-      float t = tn + max(60., tn * .06) * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+      tf = min(tf, tn + 9000.); float stepL = (tf - tn) / uSteps;
+      // a different start offset every frame; CloudPass blends the frames together, so the steps never show as stripes, layers or flicker
+      float t = tn + stepL * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))) + uJit);
       float T = 1.; vec3 col = vec3(0.); float cosA = dot(rd, uSun);
       float ph = mix(.08, 1.6 / pow(1. + .64 - 1.6 * cosA, 1.5) * .35, .6) + .25;
-      for (float i = 0.; i < 64.; i++) { if (i >= uSteps || T < .02 || t > tf) break; float stepL = max(60., t * .06); vec3 p = ro + rd * t; float d = dens(p);
+      for (float i = 0.; i < 64.; i++) { if (i >= uSteps || T < .02 || t > tf) break; vec3 p = ro + rd * t; float d = dens(p);
         if (d > 0.) { float ld = 0.; for (int j = 1; j <= 2; j++) ld += dens(p + uSun * float(j) * 180.); ld *= 1.5; float lt = exp(-ld * 90. * 1.6);
           float powder = 1. - exp(-d * 180.); float h = (p.y - Y0) / (Y1 - Y0);
           vec3 lc = uSunCol * 5.2 * lt * ph * mix(.6, 1., powder) + uSky * (.55 + .5 * h);
@@ -364,13 +364,21 @@ composer.addPass(new RenderPass(scene, camera));
 class CloudPass extends Pass {
   constructor() { super(); this.scale = Q.cloudScale; this.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: true });
     this.depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false });
+    this.hist = [0, 1].map(() => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false })); this.hi = 0; this.fresh = true; this.pm = new Float32Array(16);
+    // blends each new cloud frame into the previous ones (strongly while the camera is still, lightly while it moves)
+    this.res = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { tCur: { value: null }, tHist: { value: null }, uW: { value: 0 } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
+      fragmentShader: `uniform sampler2D tCur, tHist; uniform float uW; varying vec2 vUv;
+        void main(){ vec4 c = texture2D(tCur, vUv); if (!(c.r == c.r && c.a == c.a)) c = vec4(0.); c = clamp(c, 0., 40.);
+          vec4 h = texture2D(tHist, vUv); if (!(h.r == h.r && h.a == h.a)) h = c; gl_FragColor = mix(c, h, uW); }`, depthTest: false, depthWrite: false }));
     this.quad = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null }, tCloud: { value: null } },
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
       fragmentShader: `uniform sampler2D tDiffuse, tCloud; varying vec2 vUv; void main(){ vec4 c = texture2D(tCloud, vUv); vec4 b = texture2D(tDiffuse, vUv); if (!(c.r == c.r && c.a == c.a)) c = vec4(0.); c = clamp(c, 0., 40.); if (!(b.r == b.r && b.g == b.g && b.b == b.b)) b = vec4(0., 0., 0., 1.); gl_FragColor = vec4(b.rgb * (1. - c.a) + c.rgb, b.a); }`, depthTest: false, depthWrite: false })); }
-  setSize(w, h) { this.ok = false; this.w = w; this.h = h; this.rt.setSize(Math.max(1, Math.round(w * this.scale)), Math.max(1, Math.round(h * this.scale))); }
+  setSize(w, h) { this.ok = false; this.w = w; this.h = h; const cw = Math.max(1, Math.round(w * this.scale)), ch = Math.max(1, Math.round(h * this.scale)); this.rt.setSize(cw, ch); this.hist.forEach(t => t.setSize(cw, ch)); this.fresh = true; }
   render(r, writeBuffer, readBuffer) {
     const ac = r.autoClear, cc = r.getClearAlpha(), col = new THREE.Color(); r.getClearColor(col);
     this.n = (this.n || 0) + 1; const redo = true; this.force = false;
+    cloudMat.uniforms.uJit.value = (this.n * .6180339887) % 1;
     if (redo) { this.ok = true; r.setRenderTarget(this.rt); r.setClearColor(0x000000, 0); r.clear(); }
     if (redo && clouds.visible) {
       const keep = scene.children.map(o => o.visible); scene.children.forEach(o => o.visible = (o === terrain || o === plane)); beams.forEach(b => b.visible = false);
@@ -378,7 +386,8 @@ class CloudPass extends Pass {
       scene.overrideMaterial = null; scene.fog = fog; scene.children.forEach((o, i) => o.visible = keep[i]); beams.forEach(b => b.visible = true);
       r.render(cloudScene, camera); r.autoClear = ac; }
     r.setClearColor(col, cc);
-    this.quad.material.uniforms.tDiffuse.value = readBuffer.texture; this.quad.material.uniforms.tCloud.value = this.rt.texture;
+    this.quad.material.uniforms.tDiffuse.value = readBuffer.texture; { const cm = camera.matrixWorld.elements; let mv = 0; for (let k = 0; k < 16; k++) { mv += Math.abs(cm[k] - this.pm[k]) * (k >= 12 ? .05 : 50); this.pm[k] = cm[k]; } const R = this.res.material.uniforms; R.tCur.value = this.rt.texture; R.tHist.value = this.hist[this.hi].texture; R.uW.value = this.fresh ? 0 : (mv > .3 ? .5 : .92); this.fresh = false; this.hi = 1 - this.hi; r.setRenderTarget(this.hist[this.hi]); this.res.render(r); }
+    this.quad.material.uniforms.tCloud.value = this.hist[this.hi].texture;
     r.setRenderTarget(this.renderToScreen ? null : writeBuffer); this.quad.render(r); }
 }
 const cloudPass = new CloudPass(); composer.addPass(cloudPass);
