@@ -13,7 +13,8 @@ const wrap = document.getElementById('opening');
 const root = document.documentElement;
 const finish = () => { root.classList.add('opened', 'loaded'); window.__hold = false; window.dispatchEvent(new Event('opening-done')); setTimeout(() => wrap && wrap.remove(), 1400); };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let seen = false; try { seen = sessionStorage.getItem('st-opened') === '1'; sessionStorage.setItem('st-opened', '1'); } catch (e) {}
+// play the opening every time the site is opened from a link; skip it only when coming back to Home from another page of the site
+let seen = false; try { const fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin && !/\/(index\.html)?$/.test(new URL(document.referrer).pathname); seen = fromSite && sessionStorage.getItem('st-opened') === '1'; sessionStorage.setItem('st-opened', '1'); } catch (e) {}
 if (!wrap || reduce || seen) { if (wrap) wrap.remove(); root.classList.add('opened'); window.__hold = false; window.dispatchEvent(new Event('opening-done')); }
 else start().catch(() => finish());
 
