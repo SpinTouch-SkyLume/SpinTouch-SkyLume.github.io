@@ -172,16 +172,17 @@ const cloudMat = new THREE.ShaderMaterial({
     const float Y0 = ${CLOUD.y0.toFixed(1)}, Y1 = ${CLOUD.y1.toFixed(1)};
     float dens(vec3 p){ float h = (p.y - Y0) / (Y1 - Y0); float shape = smoothstep(0., .25, h) * smoothstep(1., .55, h);
       vec3 q = p * .00042 + vec3(uTime * .004, 0., uTime * .001); float base = fbmT(q);
-      float d = clamp((base - .57) * 3.4, 0., 1.) * shape; if (d <= 0.) return 0.;
-      d -= fbmT(p * .0021 + uTime * .01) * .35 * (1. - d); return clamp(d, 0., 1.) * .025; }
+      float d = smoothstep(.66, .88, base) * shape;   // fewer, softer clouds: thin sharp-edged sheets shimmered on screen if (d <= 0.) return 0.;
+      d -= fbmT(p * .0021 + uTime * .01) * .2 * (1. - d); return clamp(d, 0., 1.) * .007; }   // lighter, see-through cloud: builds up gradually instead of in hard layers
     void main(){ vec3 ro = cameraPosition, rd = normalize(vW - ro);
       float t0 = (Y0 - ro.y) / rd.y, t1 = (Y1 - ro.y) / rd.y; float tn = max(min(t0, t1), 0.), tf = max(t0, t1);
       if (tf <= 0. || abs(rd.y) < 1e-4) discard;
-      float stepL = 300.; tf = min(tf, tn + stepL * uSteps);
-      float t = tn + stepL - mod(dot(ro, rd) + tn, stepL);   // samples sit at fixed places in the world, so the clouds no longer crawl and flicker as the camera moves
+      tf = min(tf, tn + 16000.);
+      // short steps near the camera that grow with distance: no stacked copies of the same cloud; the start offset is fixed per pixel, so a still picture stays still
+      float t = tn + max(60., tn * .06) * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
       float T = 1.; vec3 col = vec3(0.); float cosA = dot(rd, uSun);
       float ph = mix(.08, 1.6 / pow(1. + .64 - 1.6 * cosA, 1.5) * .35, .6) + .25;
-      for (float i = 0.; i < 64.; i++) { if (i >= uSteps || T < .02) break; vec3 p = ro + rd * t; float d = dens(p);
+      for (float i = 0.; i < 64.; i++) { if (i >= uSteps || T < .02 || t > tf) break; float stepL = max(60., t * .06); vec3 p = ro + rd * t; float d = dens(p);
         if (d > 0.) { float ld = 0.; for (int j = 1; j <= 2; j++) ld += dens(p + uSun * float(j) * 180.); ld *= 1.5; float lt = exp(-ld * 90. * 1.6);
           float powder = 1. - exp(-d * 180.); float h = (p.y - Y0) / (Y1 - Y0);
           vec3 lc = uSunCol * 5.2 * lt * ph * mix(.6, 1., powder) + uSky * (.55 + .5 * h);
