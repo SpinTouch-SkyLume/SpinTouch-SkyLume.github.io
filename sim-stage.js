@@ -391,6 +391,9 @@ class CloudPass extends Pass {
     r.setRenderTarget(this.renderToScreen ? null : writeBuffer); this.quad.render(r); }
 }
 const cloudPass = new CloudPass(); composer.addPass(cloudPass);
+// keep every pixel finite before the bloom: the sun's very bright pixels could overflow, and the bloom blur then turned whole frames black for an instant (the flicker)
+composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); if (!(c.r == c.r && c.g == c.g && c.b == c.b && c.a == c.a)) c = vec4(0., 0., 0., 1.); gl_FragColor = clamp(c, 0., 64.); }` }));
 const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), .4 * Q.bloom, .5, 5.0); composer.addPass(bloom);
 const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uSun: { value: new THREE.Vector2(.5, .5) }, uSunVis: { value: 0 }, uVel: { value: new THREE.Vector2() }, uTime: { value: 0 }, uAspect: { value: 1 }, uFade: { value: 0 }, uTexel: { value: new THREE.Vector2(1e-3, 1e-3) } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
