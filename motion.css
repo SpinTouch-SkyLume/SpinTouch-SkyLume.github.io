@@ -25,7 +25,7 @@ body.home { background: var(--night); }
 .journey { height: 1100vh; position: relative; }
 .journey-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #0a1416; }
 #cinema { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.cinema-fallback { position: absolute; inset: 0; background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Southwest_Boeing_737-700_N908WN_on_final_approach_to_Runway_27_at_Boston_during_sunset_2.jpg/1920px-Southwest_Boeing_737-700_N908WN_on_final_approach_to_Runway_27_at_Boston_during_sunset_2.jpg') center/cover; opacity: 0; transition: opacity 1s; }
+.cinema-fallback { position: absolute; inset: 0; background: url('img/approach-sunset.jpg') center/cover; opacity: 0; transition: opacity 1s; }
 .no-webgl .cinema-fallback { opacity: .55; }
 .bars i { position: absolute; left: 0; right: 0; height: 7vh; background: #000; z-index: 2; transition: transform 1.2s cubic-bezier(.7,0,.2,1); }
 .bars i:first-child { top: 0; transform: translateY(-100%); } .bars i:last-child { bottom: 0; transform: translateY(100%); }

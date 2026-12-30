@@ -21,7 +21,7 @@ h1, h2, h3, .logo, .num { font-family: "Outfit", system-ui, sans-serif; }
 .nav-cta { background: var(--orange-1); color: #fff !important; padding: 8px 16px; border-radius: 999px; }
 
 .hero { min-height: 100vh; position: relative; overflow: hidden; display: flex; align-items: center; padding: 120px 5vw 80px; color: #fff; background: #05282a; }
-.hero-photo { position: absolute; inset: -4%; background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Southwest_Boeing_737-700_N908WN_on_final_approach_to_Runway_27_at_Boston_during_sunset_2.jpg/1920px-Southwest_Boeing_737-700_N908WN_on_final_approach_to_Runway_27_at_Boston_during_sunset_2.jpg') center/cover; animation: heroZoom 24s ease-in-out infinite alternate; }
+.hero-photo { position: absolute; inset: -4%; background: url('img/approach-sunset.jpg') center/cover; animation: heroZoom 24s ease-in-out infinite alternate; }
 .hero-shade { position: absolute; inset: 0; background: linear-gradient(100deg, rgba(0,63,64,.92) 0%, rgba(0,95,96,.65) 45%, rgba(253,89,1,.15) 100%); }
 .hero-inner { position: relative; max-width: 760px; }
 .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; color: var(--orange-3); margin-bottom: 18px; }
