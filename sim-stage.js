@@ -25,7 +25,9 @@ const lowGPU = (() => { if (params.has('low')) return true; if (params.has('high
   const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return true;
   const dbg = gl.getExtension('WEBGL_debug_renderer_info'); const r = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
   return /swiftshader|llvmpipe|software|intel\(r\) (hd|uhd) graphics [2-6]/i.test(r) || (navigator.hardwareConcurrency || 4) <= 2; })();
-const Q = lowGPU ? { dpr: .7, cloudSteps: 20, cloudScale: .3, shadow: 1024, bloom: .5, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5, 1600 / Math.max(1, innerWidth)), cloudSteps: 30, cloudScale: .33, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
+const midGPU = !lowGPU && !params.has('high') && (() => { const gl = document.createElement('canvas').getContext('webgl2'); const dbg = gl && gl.getExtension('WEBGL_debug_renderer_info'); const r = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
+  return /intel|iris|radeon\(tm\) graphics|radeon graphics|vega \d+ graphics|adreno|mali|apple m1(?! (pro|max|ultra))/i.test(r); })();   // integrated laptop graphics: same look, fewer pixels and cloud steps
+const Q = lowGPU ? { dpr: .7, cloudSteps: 20, cloudScale: .3, shadow: 1024, bloom: .5, refl: 256 } : midGPU ? { dpr: Math.min(devicePixelRatio, 1, 1280 / Math.max(1, innerWidth)), cloudSteps: 22, cloudScale: .28, shadow: 1024, bloom: .8, refl: 256 } : { dpr: Math.min(devicePixelRatio, 1.5, 1600 / Math.max(1, innerWidth)), cloudSteps: 30, cloudScale: .33, shadow: 2048, bloom: 1, refl: 384 };   // clouds and fog at half resolution: nobody notices
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Q.dpr);
@@ -410,10 +412,7 @@ const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uSun: { val
       col = c0;
       // a little motion blur along the camera's movement, only while it moves fast
       if (false) { vec3 m = col; for (int i = 1; i < 5; i++) m += texture2D(tDiffuse, uv - uVel * (float(i) / 4. - .5)).rgb; col = m / 5.; }
-      // light shafts from the sun, only when it is on screen
-      if (uSunVis > .01) { vec2 d = (uv - uSun) / 16. * .9; vec2 c = uv; float ill = 1.; vec3 gr = vec3(0.);
-        for (int i = 0; i < 16; i++) { c -= d; vec3 s = texture2D(tDiffuse, clamp(c, 0., 1.)).rgb; gr += min(s * max(lum(s) - 9., 0.), vec3(4.)) * ill; ill *= .9; }
-        col += gr * 0. * uSunVis; }   // sun shafts off: with only 16 samples they drew stacked ghost copies of bright clouds, which shimmered as the scene moved
+      // (sun shafts removed: they cost 16 extra texture reads per pixel and drew ghost copies of clouds)
       // colour grade and a soft vignette
       float L = lum(col); col = mix(col, col * vec3(.86, 1.0, 1.08), (1. - smoothstep(0., .3, L)) * .4); col = mix(col, col * vec3(1.06, 1., .9), smoothstep(.45, 1.6, L) * .3);
       vec2 cc = uv - .5; col *= mix(1., smoothstep(1.1, .3, length(cc * vec2(uAspect * .8, 1.))), .4);
